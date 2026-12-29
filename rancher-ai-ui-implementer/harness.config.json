@@ -162,7 +162,7 @@
     },
     {
       "id": "propose",
-      "agent": "shell-proposer",
+      "agent": "rancher-shell-adapter",
       "dependsOn": [
         "issue",
         "design",

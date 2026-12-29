@@ -1,5 +1,5 @@
 ---
-name: rancher-shell-proposer
+name: rancher-shell-adapter
 description: Reviews a Rancher UI extension change for what the Rancher shell (rancher/dashboard) is missing – generic components built from scratch, and shell APIs or behaviour the extension had to work around – and hands each need to the Rancher Shell Adapter harness, which implements it in the shell with a pull request. Use after a change passed its checks.
 ---
 

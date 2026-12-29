@@ -1,5 +1,6 @@
 {
-  "name": "shell-proposer",
+  "name": "rancher-shell-adapter",
+  "type": "harness",
   "title": "Shell Proposer",
   "icon": "\ud83e\udde9",
   "rancherIcon": "github",

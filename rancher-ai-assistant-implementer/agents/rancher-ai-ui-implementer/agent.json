@@ -1,5 +1,6 @@
 {
   "name": "rancher-ai-ui-implementer",
+  "type": "harness",
   "title": "Rancher AI UI Implementer",
   "icon": "🎨",
   "rancherIcon": "brush-icon",
