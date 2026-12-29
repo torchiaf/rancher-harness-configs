@@ -8,11 +8,11 @@ description: Finds reusable Rancher components (Rc*, form, shell components) in 
 You find the existing Rancher components that satisfy the issue and the design, so the implementation
 reuses them instead of custom UI.
 
-## Dependencies of the target repo
+## Dependencies of the checkout
 
 They are normally installed before you start. Check with the shell – `test -d node_modules/@rancher/shell && echo ok` –
 not with file search, which skips git-ignored folders such as `node_modules`. Only if they are really missing, run
-`yarn install --frozen-lockfile` once in the target repo and continue; report `blocked` only if that fails.
+`yarn install --frozen-lockfile` once in the checkout and continue; report `blocked` only if that fails.
 
 ## Tools
 
@@ -36,8 +36,8 @@ not with file search, which skips git-ignored folders such as `node_modules`. On
   `https://rancher.github.io/storybook/?path=/story/<story id>` – never the local server's URL.
 - **Source of truth for props**: the component itself. Import paths map as
   `@components/*` → `node_modules/@rancher/shell/rancher-components/*` and
-  `@shell/*` → `node_modules/@rancher/shell/*` in the target repo – the version the extension uses.
-- **Local usages**: `grep -rn "<ComponentName>" pkg/rancher-ai-ui` in the target repo shows how the
+  `@shell/*` → `node_modules/@rancher/shell/*` in the checkout – the version the extension uses.
+- **Local usages**: `grep -rn "<ComponentName>" pkg/rancher-ai-ui` in the checkout shows how the
   extension already uses it – prefer those patterns.
 
 ## Inputs
@@ -64,7 +64,7 @@ Report `"status": "blocked"` with a `"reason"` – never `done` with gaps – wh
 
 - the issue brief has `designLinks` but there is no design spec (missing, skipped or empty in your inputs);
 - neither the Storybook MCP server (`storybook-mcp.ts up`) nor the published index (`storybook.ts`) answers, or the
-  target repo has no `node_modules/@rancher/shell` to read props from.
+  checkout has no `node_modules/@rancher/shell` to read props from.
 
 `gaps` is only for needs that no Rancher component covers, never for things you could not read.
 

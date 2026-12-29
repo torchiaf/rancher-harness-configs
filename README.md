@@ -21,6 +21,8 @@ they can file it on GitHub as pending, for you to read and submit.
 
 ## Use one
 
+They need a harness **later than 1.4.1**: that version does not know `checkout`, and refuses to start with them.
+
 With this repository next to a checkout of the harness:
 
 ```bash
@@ -29,7 +31,7 @@ git clone https://github.com/torchiaf/rancher-harness-configs
 cd rancher-harness && npm install
 
 echo "RANCHER_HARNESS_CONFIG=$PWD/../rancher-harness-configs/<configuration>/harness.config.json" > .env
-npm run setup      # the agent CLI, the model, the credentials and the target: your checkout of the repository the agents work in
+npm run setup      # the agent CLI, the model, the credentials and your checkout of the repository the agents work in
 npm start          # the dashboard, on http://localhost:4848
 ```
 
@@ -47,7 +49,7 @@ A harness runs one configuration. To use several, install one release for each, 
 ## What is in a configuration
 
 ```text
-harness.config.json      the pipeline: steps, loop, limits, runners, run inputs, target repository
+harness.config.json      the pipeline: steps, loop, limits, runners, run inputs, the repository the agents work in, if any, and its page (`url`)
 agents/<name>/           an agent: SKILL.md (what it knows and does) and agent.json (settings, tools, output)
 mcp/mcp.json             the MCP servers its agents use
 tools/                   its own tools, if any

@@ -19,7 +19,7 @@ Anything that is not a GitHub repository is a `blocked` setting.
 
 1. **The checks passed.** An upstream artifact reports the checks of this change with `"status": "pass"`. If none
    does, report `"status": "skipped"` with the reason – never publish an untested change.
-2. **The branch and commit.** Take `branch` and `commit` from the upstream artifacts; check that the target repo is on
+2. **The branch and commit.** Take `branch` and `commit` from the upstream artifacts; check that the checkout is on
    that branch (`git rev-parse --abbrev-ref HEAD`) at that commit (`git rev-parse --short HEAD`). Never publish the
    default branch (`main`).
 3. **A clean tree.** `git status --porcelain` must be empty: uncommitted changes are not part of the tested change.
@@ -51,7 +51,7 @@ gh api "repos/$FORK/branches/harness-media" >/dev/null 2>&1 || \
   gh api -X POST "repos/$FORK/git/refs" -f ref=refs/heads/harness-media \
     -f sha="$(gh api "repos/$FORK/commits/HEAD" --jq .sha)"
 jq -n --arg m "Recording for <branch> @ <commit>" --arg c "$(base64 -w0 <file>)" --arg b harness-media \
-  '{message: $m, content: $c, branch: $b}' > <outside the target repo>/upload.json
+  '{message: $m, content: $c, branch: $b}' > <outside the checkout>/upload.json
 gh api -X PUT "repos/$FORK/contents/<branch>/<commit>/<file name>" --input <…>/upload.json --jq .commit.sha
 ```
 
@@ -71,7 +71,7 @@ screenshot shows the screenshot inline instead. No `media`, or an upload fails: 
 2. Otherwise open one: `gh pr create --repo rancher/rancher-ai-ui --draft --head <fork owner>:<branch>
    --base <default branch> --title "<title>" --body-file <file>` (default branch:
    `gh repo view rancher/rancher-ai-ui --json defaultBranchRef -q .defaultBranchRef.name`). Write the body file outside
-   the target repo (e.g. next to your artifact) so it is not part of the tree.
+   the checkout (e.g. next to your artifact) so it is not part of the tree.
    - **Title:** what the change does, in the imperative, from the upstream artifacts.
    - **Body:** `Fixes <issue URL>`, a short summary of the change, the changed files, the tests added and the checks that
      passed (from the upstream artifacts), a `## Screenshots` section with the recordings (above), and a last line

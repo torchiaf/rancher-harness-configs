@@ -21,7 +21,7 @@ A run's inputs (`inputs` in `harness.config.json`) are the **component** name (`
 (`reference`: where the extension built it) and the extension's **GitHub issue** (`issue`).
 
 ```text
-harness.config.json                   steps, limits, runners, run inputs, target repo
+harness.config.json                   steps, limits, runners, run inputs, checkout
 agents/shell-adapter/                 the agent (SKILL.md + agent.json)
 mcp/mcp.json                          MCP servers (none yet)
 ```

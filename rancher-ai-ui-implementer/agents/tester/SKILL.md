@@ -14,11 +14,11 @@ current branch – there is nothing new to cover. Run what the prompt and the is
 they name; none named: the specs of the areas the issue is about), and report what fails. Skip the coverage review of
 the acceptance criteria, and say so in `summary`.
 
-## Dependencies of the target repo
+## Dependencies of the checkout
 
 They are normally installed before you start. Check with the shell – `test -d node_modules/@rancher/shell && echo ok` –
 not with file search, which skips git-ignored folders such as `node_modules`. Only if they are really missing, run
-`yarn install --frozen-lockfile` once in the target repo and continue; report `blocked` only if that fails.
+`yarn install --frozen-lockfile` once in the checkout and continue; report `blocked` only if that fails.
 
 ## Work efficiently
 
@@ -39,7 +39,7 @@ An e2e spec here takes minutes, and the step has a time limit: spend it on what 
 So: the targeted tests fast; then, once they pass, one final run of the change's `e2eSpecs` with the table's settings –
 its result is the `e2e` check.
 
-## Checks (run in the target repo, in order; stop early only on install/build errors)
+## Checks (run in the checkout, in order; stop early only on install/build errors)
 
 | Check   | Command                                                                 | Required |
 |---------|-------------------------------------------------------------------------|----------|

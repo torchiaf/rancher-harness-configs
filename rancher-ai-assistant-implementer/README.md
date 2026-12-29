@@ -40,6 +40,8 @@ When only one side is needed, the other one is skipped – and the harness of th
   can change it: one that cannot follow it stops and says why, and the Coordinator writes the next version.
 - **They share nothing else.** Two repositories, two harnesses, each with its own checkout and its own test Rancher: there is no file
   or environment the two could overwrite for each other.
+- **This one works inside no repository** (no `checkout`): the Tester clones the changed ones, each in a folder of its own, in
+  the run's folder.
 - **They meet in the joint test.** What does not work goes back to the Coordinator, which decides from the contract which side has
   to change. Only that one runs again, on top of its branch; the other is kept. Up to 3 times.
 - **No pull request before both work.** The two harnesses only push their branches to your forks (`pullRequest: no`). An existing pull
@@ -69,9 +71,11 @@ helm install rancher-harness-ai-assistant-implementer oci://ghcr.io/torchiaf/cha
 Then **New run**, with the main issue and, if it has one, its ticket in the other repository. A run takes hours: each side is a
 whole run of its own. The dashboards of the two harnesses show theirs as they go.
 
+- **Install or update the three together**: before it starts a run on one of the other two, this one checks the name of the
+  configuration that runs there.
 - **Resources**: up to three test Ranchers (about 3 GB of memory each) on top of the three harnesses. The node must allow enough inotify
   instances: `sysctl -w fs.inotify.max_user_instances=512`.
-- **Cancelling a run here cancels the two it started** (harness 1.3.11 or later). When it fails because of one side, the other one goes
+- **Cancelling a run here cancels the two it started** (harness 1.4.1 or later). When it fails because of one side, the other one goes
   on, and a rerun picks it up.
 - **Locally** the three harnesses would share one test Rancher (a single Docker container), and the two sides would replace
   each other's AI agent in it. Run them one after the other, or in a cluster.
@@ -91,7 +95,7 @@ whole run of its own. The dashboards of the two harnesses show theirs as they go
 ## Files
 
 ```text
-harness.config.json              steps, loop, limits, runners, run inputs, target repo (rancher-ai-ui, built for the joint test)
+harness.config.json              steps, loop, limits, runners, run inputs
 agents/<name>/                   each agent (SKILL.md + agent.json)
 tools/harness-run.ts             starts a run of another harness, follows it, continues earlier work
 tools/deploy-ui-extension.sh     builds a checkout of the UI and loads it into the test Rancher

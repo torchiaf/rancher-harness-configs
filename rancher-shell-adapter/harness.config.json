@@ -1,7 +1,8 @@
 {
   "$comment": "Pipeline that adapts the Rancher shell (rancher/dashboard) to the needs of Rancher extensions such as rancher-ai-ui: it implements a shell need \u2013 a generic component or a shell API change \u2013 and opens a pull request, run by Rancher Harness. Currently a mock: one agent that changes and pushes nothing.",
   "name": "rancher-shell-adapter",
-  "target": {
+  "url": "https://github.com/torchiaf/rancher-harness-configs/tree/main/rancher-shell-adapter",
+  "checkout": {
     "repo": "rancher/dashboard"
   },
   "runner": "simulate",
@@ -83,7 +84,8 @@
   "steps": [
     {
       "id": "adapt",
-      "agent": "shell-adapter"
+      "agent": "shell-adapter",
+      "target": "rancher/dashboard"
     }
   ],
   "inputs": [

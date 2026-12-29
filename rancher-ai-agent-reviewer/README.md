@@ -34,7 +34,7 @@ commit URLs (`…/pull/<N>/commits/<sha>`) reviews the pull request as it was at
 there: a way to check the review finds the bugs a person found and the author fixed later. Such a review is never filed.
 
 ```text
-harness.config.json          steps, limits, runners, run input, target repo
+harness.config.json          steps, limits, runners, run input, checkout
 agents/<name>/               each agent (SKILL.md + agent.json)
 tools/deploy-ai-agent.sh     runs a checkout of rancher-ai-agent in the test Rancher
 tools/ai-agent-chat.ts       talks to it as the UI does, and controls llm-mock's answers
@@ -90,7 +90,7 @@ node tools/ai-agent-chat.ts send "List the pods in the default namespace" "Which
 fails to start ("too many open files" in its k3s log). Raise it on the node: `sysctl -w fs.inotify.max_user_instances=512` (the CI of rancher-ai-agent does the same), and
 in `/etc/sysctl.d/` to keep it.
 
-The agents work in a checkout of rancher/rancher-ai-agent (`target.path`, `../rancher-ai-agent-review` by default – **not** the clone you develop in: the
+The agents work in a checkout of rancher/rancher-ai-agent (`checkout.path`, `../rancher-ai-agent-review` by default – **not** the clone you develop in: the
 pull request is checked out there). In a cluster the harness clones it. Its setup installs [uv](https://docs.astral.sh/uv/) when it is missing, then
 Python 3.14 and the dependencies.
 

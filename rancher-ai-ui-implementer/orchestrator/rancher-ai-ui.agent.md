@@ -46,7 +46,7 @@ graph LR
 ## Rules
 
 - Persist each step's artifact as JSON under `.harness/<issue-number>/<step>-<iteration>.json`
-  in the target repo, so every specialist works from files, not chat memory.
+  in the checkout, so every specialist works from files, not chat memory.
 - Never push, open PRs or comment on issues without explicit developer approval.
 - Work on a branch `harness/<issue-number>-<slug>`.
 - On any error, report the failing step, the exact error and the next action you suggest.

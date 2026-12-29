@@ -1,7 +1,8 @@
 {
   "$comment": "Pipeline that implements GitHub issues of rancher/rancher-ai-agent (Rancher's AI assistant), run by Rancher Harness: it reads the issue, reproduces it on main and designs the change, writes it with its tests, reviews it, runs it in a test Rancher and talks to it, and opens a draft pull request from your fork. The loop re-runs implement -> review -> test until the tester passes or a limit is hit.",
   "name": "rancher-ai-agent-implementer",
-  "target": {
+  "url": "https://github.com/torchiaf/rancher-harness-configs/tree/main/rancher-ai-agent-implementer",
+  "checkout": {
     "repo": "rancher/rancher-ai-agent",
     "path": "../rancher-ai-agent",
     "setup": [
@@ -112,6 +113,7 @@
     {
       "id": "implement",
       "agent": "implementer",
+      "target": "rancher/rancher-ai-agent",
       "dependsOn": [
         "issue",
         "design"

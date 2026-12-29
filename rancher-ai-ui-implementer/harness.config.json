@@ -1,7 +1,8 @@
 {
   "$comment": "Pipeline that implements GitHub issues in the Rancher AI UI extension (rancher/rancher-ai-ui), run by Rancher Harness. Steps form a DAG; the loop re-runs implement -> test until the tester passes or a limit is hit.",
-  "name": "rancher-ai-ui",
-  "target": {
+  "name": "rancher-ai-ui-implementer",
+  "url": "https://github.com/torchiaf/rancher-harness-configs/tree/main/rancher-ai-ui-implementer",
+  "checkout": {
     "repo": "rancher/rancher-ai-ui",
     "path": "../rancher-ai-ui",
     "setup": ["yarn", "install", "--frozen-lockfile", "--production=false"]
@@ -121,6 +122,7 @@
     {
       "id": "implement",
       "agent": "implementer",
+      "target": "rancher/rancher-ai-ui",
       "dependsOn": [
         "issue",
         "design",
@@ -231,7 +233,7 @@
       ]
     },
     "mcp": ".mcp.json",
-    "hint": "In the target repo pick the \"rancher-ai-ui\" agent (Copilot CLI: /agent, Claude Code: /agents), or ask for it by name."
+    "hint": "In that repository pick the \"rancher-ai-ui\" agent (Copilot CLI: /agent, Claude Code: /agents), or ask for it by name."
   },
   "demo": {
     "inputs": {

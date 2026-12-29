@@ -34,7 +34,7 @@ commit URLs (`…/pull/<N>/commits/<sha>`) reviews the pull request as it was at
 there: a way to check the review finds the bugs a person found and the author fixed later. Such a review is never filed.
 
 ```text
-harness.config.json         steps, limits, runners, run input, target repo
+harness.config.json         steps, limits, runners, run input, checkout
 agents/<name>/              each agent (SKILL.md + agent.json)
 mcp/mcp.json                MCP servers: Playwright (headless; the browser sidecar's Chrome in a cluster)
 ```
@@ -56,7 +56,7 @@ mcp/mcp.json                MCP servers: Playwright (headless; the browser sidec
   write" on rancher/dashboard. Empty: `GH_TOKEN`, so the pending review is that token's owner's. Turn the step on with
   its **Enabled** setting, or per run.
 
-The agents work in a checkout of rancher/dashboard (`target.path`, `../dashboard` by default; in a cluster the harness
+The agents work in a checkout of rancher/dashboard (`checkout.path`, `../dashboard` by default; in a cluster the harness
 clones it and runs `yarn install --frozen-lockfile`): the review steps read it and run its Jest tests.
 
 Leave the review in the run when you do not want it on GitHub: the Review Editor's artifact and `review/REVIEW.md` hold

@@ -1,7 +1,8 @@
 {
   "$comment": "Pipeline that reviews a pull request of rancher/rancher-ai-agent (Rancher's AI assistant), run by Rancher Harness: it reads the PR, writes the acceptance criteria from its issue, runs one review pass per question in parallel (bugs, acceptance, simplicity, contracts, security, LLM behaviour, test coverage), merges and trims the findings, runs the pull request's AI agent in a test Rancher and talks to it, and can file the review as a pending GitHub review. It never submits a review.",
   "name": "rancher-ai-agent-reviewer",
-  "target": {
+  "url": "https://github.com/torchiaf/rancher-harness-configs/tree/main/rancher-ai-agent-reviewer",
+  "checkout": {
     "repo": "rancher/rancher-ai-agent",
     "path": "../rancher-ai-agent-review",
     "setup": [
@@ -177,6 +178,7 @@
     {
       "id": "publish",
       "agent": "review-publisher",
+      "target": "rancher/rancher-ai-agent",
       "dependsOn": [
         "context",
         "edit",

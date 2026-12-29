@@ -15,7 +15,8 @@ changes (`result`, `branch`, `checks`), and the test Rancher (`api`, `kubeconfig
 
 - **A change with `"result": "failed"`**: report `fail` at once, with one failure per reason it gives (`kind: "side"`, its
   `side`, the reason and its `failures`, whole: whoever decides sees only your list).
-- **A side that is not needed** (`skipped`): its latest main takes its place below.
+- **A side that is not needed** (`skipped`): its latest main takes its place below – `rancher/rancher-ai-ui` or
+  `rancher/rancher-ai-agent`, branch `main`.
 - **Is the test Rancher up?**
 
   ```bash
@@ -27,21 +28,22 @@ changes (`result`, `branch`, `checks`), and the test Rancher (`api`, `kubeconfig
 
 ## 2. Both changes in one Rancher
 
-**The two checkouts**: the UI in your working directory, the AI agent next to your other files:
+**Each changed repository in a folder of its own**, `ui` and `agent`, in your working directory:
 
 ```bash
-git status --porcelain                                                      # must be empty: otherwise blocked, with the list
-git fetch -q https://github.com/<ui pushedTo>.git <branch> && git checkout -q --detach FETCH_HEAD     # must be its commit
-yarn install --frozen-lockfile --production=false                                  # only when yarn.lock differs from what is installed
-git clone -q https://github.com/<agent pushedTo>.git -b <branch> <run directory>/src-agent            # must be its commit
+git clone -q -b <branch> https://github.com/<pushedTo>.git <ui|agent>       # must be its commit
+(cd ui && yarn install --frozen-lockfile --production=false)                # a few minutes
 ```
+
+A folder that is there from an earlier test: `git -C <folder> fetch -q https://github.com/<pushedTo>.git <branch> && git -C
+<folder> checkout -q --detach FETCH_HEAD` instead, and `yarn install` again only when `yarn.lock` changed.
 
 **Install them**, with the bundled tools. `TEST_USERNAME` and `TEST_PASSWORD` are in your environment:
 
 ```bash
 export TEST_RANCHER_API=<api> KUBECONFIG=<kubeconfig> UI_EXTENSION=none PATH="$HOME/.local/bin:$PATH"
-env -u AI_AGENT_LLM_PROVIDER bash <deploy-ai-agent.sh> <kubeconfig> <run directory>/src-agent      # answers from llm-mock
-bash <deploy-ui-extension.sh> up <kubeconfig> "$PWD"                                                # builds it: a few minutes
+env -u AI_AGENT_LLM_PROVIDER bash <deploy-ai-agent.sh> <kubeconfig> "$PWD/agent"   # answers from llm-mock
+bash <deploy-ui-extension.sh> up <kubeconfig> "$PWD/ui"                                    # builds it: a few minutes
 ```
 
 Run either again to install another version of that side, or for another mode (helm arguments after the checkout: `--set
@@ -91,10 +93,15 @@ before you call it a failure.
 2. **What is next to it**, once, in each of those modes: a question that calls a read tool; a change confirmed with yes;
    the same refused; a stop in the middle of an answer; the chat closed, and opened again from the history.
 3. **The mixed versions**, when the contract changes what is sent: what `mixedVersions` says, with only that side changed.
-   - The new UI with the released AI agent: `git clone -q --depth 1 https://github.com/rancher/rancher-ai-agent <run
-     directory>/src-agent-main`, and deploy that.
-   - The released UI with the new AI agent: a worktree of the UI's main (`git worktree add --detach <run directory>/src-ui-main
-     origin/main`, with `node_modules` linked from your working directory), loaded instead.
+   - The new UI with the released AI agent: `git clone -q --depth 1 https://github.com/rancher/rancher-ai-agent agent-main`,
+     and deploy that.
+   - The released UI with the new AI agent, loaded instead. `ui` is a clone of a fork, whose main may be old: take the
+     original's.
+
+     ```bash
+     git -C ui fetch -q https://github.com/rancher/rancher-ai-ui.git main
+     git -C ui worktree add -q --detach "$PWD/ui-main" FETCH_HEAD && ln -s "$PWD/ui/node_modules" ui-main/node_modules
+     ```
 
    Nothing may break: no blocked chat, no raw tags, no error. The new behaviour may be missing.
 
@@ -122,8 +129,9 @@ Never a token, a password or a key in either. A recording that cannot be made ne
 
 ## 6. Clean up
 
-`bash <deploy-ui-extension.sh> down <kubeconfig>`; delete the resources you created; empty the queue; remove your worktrees;
-close the pages. Leave the working directory clean.
+`bash <deploy-ui-extension.sh> down <kubeconfig>`; delete the resources you created; empty the queue; close
+the pages. Remove `agent-main` and `ui-main` (`git -C ui worktree remove --force "$PWD/ui-main"`); `ui` and `agent` stay, for the
+next test.
 
 ## Output
 

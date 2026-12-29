@@ -33,6 +33,7 @@ log() { echo "[deploy-ai-agent] $*" >&2; }
 # kubectl and helm warn about an aggregated API Rancher serves while it starts (ext.cattle.io): noise, not errors.
 quiet() { "$@" 2> >(grep -v 'memcache.go' >&2); }
 
+command -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR="$HOME/.local/bin" UV_NO_MODIFY_PATH=1 sh >&2
 [ -f "$SRC/chart/agent/Chart.yaml" ] && [ -f "$SRC/app/main.py" ] || { log "$SRC is not a checkout of rancher-ai-agent"; exit 2; }
 
 if ! quiet kubectl -n "$NS" rollout status deploy/llm-mock --timeout=5s >/dev/null 2>&1; then

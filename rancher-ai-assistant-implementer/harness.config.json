@@ -1,15 +1,7 @@
 {
   "$comment": "Pipeline that implements issues of Rancher's AI assistant that need its UI (rancher/rancher-ai-ui) and its AI agent (rancher/rancher-ai-agent), run by Rancher Harness. It writes the contract between the two, has each side implemented by its own harness, in parallel, tests both changes together in one Rancher, and opens the two draft pull requests. The loop goes back to the plan, which sends back only the side that has something to fix.",
   "name": "rancher-ai-assistant-implementer",
-  "target": {
-    "repo": "rancher/rancher-ai-ui",
-    "path": "../rancher-ai-assistant",
-    "setup": [
-      "bash",
-      "-c",
-      "set -e\nexport PATH=\"$HOME/.local/bin:$PATH\"\ncommand -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=\"$HOME/.local/bin\" UV_NO_MODIFY_PATH=1 sh\nyarn install --frozen-lockfile --production=false"
-    ]
-  },
+  "url": "https://github.com/torchiaf/rancher-harness-configs/tree/main/rancher-ai-assistant-implementer",
   "toolsDir": "tools",
   "runner": "simulate",
   "runners": {
@@ -102,6 +94,7 @@
     {
       "id": "ui",
       "agent": "rancher-ai-ui-implementer",
+      "target": "rancher/rancher-ai-ui",
       "dependsOn": [
         "plan"
       ]
@@ -109,6 +102,7 @@
     {
       "id": "agent",
       "agent": "rancher-ai-agent-implementer",
+      "target": "rancher/rancher-ai-agent",
       "dependsOn": [
         "plan"
       ]

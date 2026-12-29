@@ -36,7 +36,7 @@ commit URLs (`…/pull/<N>/commits/<sha>`) reviews the pull request as it was at
 there: a way to check the review finds the bugs a person found and the author fixed later. Such a review is never filed.
 
 ```text
-harness.config.json          steps, limits, runners, run input, target repo
+harness.config.json          steps, limits, runners, run input, checkout
 agents/<name>/               each agent (SKILL.md + agent.json)
 tools/mcp-tools.ts           runs the server of a checkout and uses its tools as the AI agent does
 tools/rancher-sources.sh     the sources a claim about Rancher is checked against
@@ -89,7 +89,7 @@ test Rancher only has `local`. Clusters without nodes and objects made by hand s
 run, a new one fails to start ("too many open files" in its k3s log). Raise it on the node: `sysctl -w fs.inotify.max_user_instances=512`, and in
 `/etc/sysctl.d/` to keep it.
 
-The agents work in a checkout of rancher/rancher-ai-mcp (`target.path`, `../rancher-ai-mcp-review` by default – **not** the clone you develop in: the
+The agents work in a checkout of rancher/rancher-ai-mcp (`checkout.path`, `../rancher-ai-mcp-review` by default – **not** the clone you develop in: the
 pull request is checked out there). In a cluster the harness clones it. Its setup installs Go when it is missing, then downloads the modules and
 compiles the tests once, so that the reviewers do not all do it.
 

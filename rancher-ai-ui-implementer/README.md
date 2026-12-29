@@ -41,11 +41,13 @@ does: with the optional inputs `brief` (the issue brief; turn the `issue` step o
 branch, open no pull request).
 
 ```text
-harness.config.json                   steps, loop, limits, runners, run inputs, target repo
+harness.config.json                   steps, loop, limits, runners, run inputs, checkout
 agents/<name>/{SKILL.md,agent.json}   the agents above
 tools/deploy-ai-agent.sh              installs the AI agent with llm-mock into the test Rancher
 tools/deploy-preview.sh               deploys a preview of the run's branch (Deployer)
 tools/storybook-mcp.ts                runs the Rancher Storybook and calls its MCP server (Storybook Scout)
+tools/storybook.ts                    searches the published Storybook, when that one does not start (Storybook Scout)
+test/                                 tests of the tools: node --test 'test/*.test.ts'
 mcp/mcp.json                          MCP servers: GitHub, Playwright, the Shell Adapter harness
 orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent (see below)
 ```
@@ -54,8 +56,8 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
 
 - [Rancher Harness](https://github.com/torchiaf/rancher-harness) and a coding agent CLI it runs the agents in (GitHub
   Copilot CLI or Claude Code).
-- A checkout of `rancher/rancher-ai-ui`. By default `../rancher-ai-ui`, next to this repo (`target.path`); the harness's
-  `target` setting overrides it. In a cluster the harness clones it and runs `target.setup` (`yarn install
+- A checkout of `rancher/rancher-ai-ui`. By default `../rancher-ai-ui`, next to this repo (`checkout.path`); the harness's
+  `checkout` setting overrides it. In a cluster the harness clones it and runs `checkout.setup` (`yarn install
   --frozen-lockfile --production=false`) in the fresh checkout. The harness image sets `NODE_ENV=production`: without
   `--production=false`, yarn leaves out the dev dependencies, Jest and Cypress among them.
 - For the e2e tests' Rancher: Docker locally; in a cluster, install the harness chart with

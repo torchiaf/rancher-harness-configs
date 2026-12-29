@@ -1,7 +1,8 @@
 {
   "$comment": "Pipeline that reviews a pull request of rancher/rancher-ai-mcp (the MCP server whose tools Rancher's AI assistant uses), run by Rancher Harness: it reads the PR, writes the acceptance criteria from its issue, runs one review pass per question in parallel (bugs, acceptance, simplicity, facts about Rancher, tool design, contracts, security, test coverage), merges and trims the findings, calls the changed tools against a test Rancher, and can file the review as a pending GitHub review. It never submits a review.",
   "name": "rancher-ai-mcp-reviewer",
-  "target": {
+  "url": "https://github.com/torchiaf/rancher-harness-configs/tree/main/rancher-ai-mcp-reviewer",
+  "checkout": {
     "repo": "rancher/rancher-ai-mcp",
     "path": "../rancher-ai-mcp-review",
     "setup": [
@@ -186,6 +187,7 @@
     {
       "id": "publish",
       "agent": "review-publisher",
+      "target": "rancher/rancher-ai-mcp",
       "dependsOn": [
         "context",
         "edit",

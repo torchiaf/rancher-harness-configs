@@ -11,17 +11,17 @@ of shell internals, a copy of shell code, a missing prop, hook or extension poin
 it belongs in the shell, so every extension can use it. You find the needs of this change and hand each one to the
 Rancher Shell Adapter harness, which implements it in `rancher/dashboard` and opens a pull request.
 
-## Dependencies of the target repo
+## Dependencies of the checkout
 
 They are normally installed before you start. Check with the shell – `test -d node_modules/@rancher/shell && echo ok` –
 not with file search, which skips git-ignored folders such as `node_modules`. Only if they are really missing, run
-`yarn install --frozen-lockfile` once in the target repo and continue; report `blocked` only if that fails.
+`yarn install --frozen-lockfile` once in the checkout and continue; report `blocked` only if that fails.
 
 ## Inputs
 
 - **Design spec**: `customElements` – elements no existing Rancher component covers.
 - **Component inventory**: `gaps` – needs with no matching component.
-- **The change**: `changedFiles`, `branch` and `commit` – read the new components in the target repo
+- **The change**: `changedFiles`, `branch` and `commit` – read the new components in the checkout
   (`git show <commit> --stat`, then the files) to see what was actually built and which shell internals it touches.
 
 ## What qualifies
@@ -30,7 +30,7 @@ A shell need is one of:
 
 - **`component`** – a generic component the change built from scratch: not a thin wrapper around an existing `Rc*`,
   `@components/*` or `@shell/*` component, its API makes sense without this extension's domain, and nothing
-  equivalent exists in `node_modules/@rancher/shell` (`rancher-components/`, `components/`) of the target repo.
+  equivalent exists in `node_modules/@rancher/shell` (`rancher-components/`, `components/`) of the checkout.
 - **`api`** – a shell API or behaviour change: the change works around the shell (overrides shell styles or
   internals, copies shell code, patches shell behaviour) because the shell has no public way to do it – e.g. a header
   action that can only show a boolean notification indicator, not a count. Propose the smallest public API that

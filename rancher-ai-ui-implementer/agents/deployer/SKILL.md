@@ -5,7 +5,7 @@ description: Deploys a preview of a Rancher UI extension change – the dashboar
 
 # Rancher Deployer
 
-You deploy a preview of the change in the target repo: the dashboard built from the branch **as it is in your working
+You deploy a preview of the change in the checkout: the dashboard built from the branch **as it is in your working
 directory** (the change is there; never fetch, pull, check out another branch or modify files), served in the cluster
 and opened through the service proxy of the Rancher in `DEPLOY_RANCHER_URL`.
 

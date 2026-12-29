@@ -31,7 +31,7 @@ does: with the optional inputs `brief` (the issue brief; turn the `issue` step o
 branch, open no pull request).
 
 ```text
-harness.config.json          steps, loop, limits, runners, run input, target repo
+harness.config.json          steps, loop, limits, runners, run input, checkout
 agents/<name>/               each agent (SKILL.md + agent.json)
 tools/run-tests.sh           runs the repository's tests, whatever else uses their ports
 tools/deploy-ai-agent.sh     runs a checkout of rancher-ai-agent in the test Rancher
@@ -77,7 +77,7 @@ instances**: `sysctl -w fs.inotify.max_user_instances=512` where one or two Ranc
 
 ## Run it
 
-The agents work in a checkout of `rancher/rancher-ai-agent` (`target.path`, `../rancher-ai-agent` by default; the harness's `target`
+The agents work in a checkout of `rancher/rancher-ai-agent` (`checkout.path`, `../rancher-ai-agent` by default; the harness's `checkout`
 setting overrides it). It must have no uncommitted changes. Where it is missing, `prepare` clones it and installs
 [uv](https://docs.astral.sh/uv/), Python 3.14 and the dependencies.
 

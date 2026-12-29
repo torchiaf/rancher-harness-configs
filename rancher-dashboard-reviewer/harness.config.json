@@ -1,7 +1,8 @@
 {
   "$comment": "Pipeline that reviews a pull request of rancher/dashboard, run by Rancher Harness: it reads the PR, writes the acceptance criteria from its issue, runs one review pass per question in parallel (bugs, acceptance, simplicity, side effects, component reuse, test coverage), merges and trims the findings, and can file them as a pending GitHub review. It never submits a review.",
   "name": "rancher-dashboard-reviewer",
-  "target": {
+  "url": "https://github.com/torchiaf/rancher-harness-configs/tree/main/rancher-dashboard-reviewer",
+  "checkout": {
     "repo": "rancher/dashboard",
     "path": "../dashboard",
     "setup": [
@@ -168,6 +169,7 @@
     {
       "id": "publish",
       "agent": "review-publisher",
+      "target": "rancher/dashboard",
       "dependsOn": [
         "context",
         "edit",
