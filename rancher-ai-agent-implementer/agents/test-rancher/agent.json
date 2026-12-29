@@ -1,0 +1,47 @@
+{
+  "name": "test-rancher",
+  "title": "Test Rancher",
+  "icon": "🐮",
+  "rancherIcon": "cluster",
+  "description": "Provides the Rancher the change is tried in: creates it, or reuses it when it is up, and reports its URL.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [
+    {
+      "key": "TEST_USERNAME",
+      "label": "Test Rancher user",
+      "help": "Admin username of the test Rancher, e.g. admin.",
+      "required": true
+    },
+    {
+      "key": "TEST_PASSWORD",
+      "label": "Test Rancher password",
+      "secret": true,
+      "help": "Admin password of the test Rancher.",
+      "required": true
+    },
+    {
+      "key": "TEST_RANCHER_NAMESPACE",
+      "label": "Test Rancher namespace",
+      "help": "In a cluster: the namespace it runs in, one of the harness chart's rbac.namespaces that no other harness uses. Empty: rancher-harness-test. Not used locally (a Docker container)."
+    },
+    {
+      "key": "TEST_RANCHER_IMAGE",
+      "label": "Test Rancher image",
+      "help": "Which Rancher, e.g. rancher/rancher:v2.15-head – the release line the CI of rancher-ai-agent tests on. Empty: rancher/rancher:head."
+    }
+  ],
+  "mcp": [],
+  "tools": [
+    "deploy-rancher.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "api",
+      "kubeconfig"
+    ]
+  }
+}

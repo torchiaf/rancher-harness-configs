@@ -9,6 +9,7 @@ folder here is one, complete and independent of the others.
 | Configuration | What its pipeline does |
 |---|---|
 | [rancher-ai-ui-implementer](./rancher-ai-ui-implementer) | **Implements issues** of [`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui): reads the issue and its designs, writes the change and its tests, tests it until it passes, opens a draft pull request |
+| [rancher-ai-agent-implementer](./rancher-ai-agent-implementer) | **Implements issues** of [`rancher/rancher-ai-agent`](https://github.com/rancher/rancher-ai-agent): reproduces the issue, designs and writes the change, reviews it, talks to the assistant until it works, opens a draft pull request |
 | [rancher-dashboard-reviewer](./rancher-dashboard-reviewer) | **Reviews pull requests** of [`rancher/dashboard`](https://github.com/rancher/dashboard), and tries them in a browser |
 | [rancher-ai-agent-reviewer](./rancher-ai-agent-reviewer) | **Reviews pull requests** of [`rancher/rancher-ai-agent`](https://github.com/rancher/rancher-ai-agent), and talks to the assistant they change |
 | [rancher-ai-mcp-reviewer](./rancher-ai-mcp-reviewer) | **Reviews pull requests** of [`rancher/rancher-ai-mcp`](https://github.com/rancher/rancher-ai-mcp), and calls the tools they change on a real Rancher |

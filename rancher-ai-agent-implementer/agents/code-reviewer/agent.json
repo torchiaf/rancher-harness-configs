@@ -1,0 +1,24 @@
+{
+  "name": "code-reviewer",
+  "title": "Code Reviewer",
+  "icon": "🔎",
+  "rancherIcon": "search",
+  "description": "Reads the change with fresh eyes before it is tested: real bugs, simpler code, the modes it forgot, what it breaks for the UI, the MCP server or an upgrade, security, and what the model receives. Files only what a user can meet; what must be fixed goes back to be fixed.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git",
+    "run-tests.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings",
+      "checked"
+    ]
+  }
+}

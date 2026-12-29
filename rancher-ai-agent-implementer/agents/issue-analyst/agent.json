@@ -1,0 +1,30 @@
+{
+  "name": "issue-analyst",
+  "title": "Issue Analyst",
+  "icon": "📋",
+  "rancherIcon": "github",
+  "description": "Reads the issue and its whole thread, and the issues and pull requests it links in the three repositories of the AI assistant; writes testable acceptance criteria, says which part belongs to the AI agent, and finds an open pull request already working on it. Stops the run when there is nothing to implement here.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "gh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "type",
+      "issue",
+      "acceptanceCriteria",
+      "otherRepos",
+      "existingPullRequest",
+      "openQuestions"
+    ],
+    "nonEmptyUnless": {
+      "acceptanceCriteria": "noCriteriaReason"
+    }
+  }
+}

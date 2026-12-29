@@ -1,0 +1,29 @@
+{
+  "name": "solution-designer",
+  "title": "Solution Designer",
+  "icon": "📐",
+  "rancherIcon": "edit",
+  "description": "Reproduces the bug on main with a test, finds its cause, and designs the simplest change that meets the criteria in every mode – one agent, supervisor, planner – without breaking the UI, the MCP server, stored chats or an upgrade. Stops the run when main already behaves as asked.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git",
+    "gh",
+    "run-tests.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "base",
+      "approach",
+      "changes",
+      "modes",
+      "testPlan",
+      "companionChanges"
+    ]
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "name": "implementer",
+  "title": "Implementer",
+  "icon": "🛠️",
+  "rancherIcon": "code",
+  "description": "Writes the designed change with its unit and integration tests, and what goes with it – openapi.yaml, the chart, the CRD, the docs – on a branch from the latest main; fixes what the review and the tests report on later iterations.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git",
+    "uv",
+    "run-tests.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "branch",
+      "commit",
+      "changedFiles",
+      "testsAdded",
+      "addressedFeedback"
+    ],
+    "nonEmptyUnless": {
+      "testsAdded": "noTestsReason"
+    }
+  }
+}
