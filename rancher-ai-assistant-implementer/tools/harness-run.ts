@@ -7,6 +7,8 @@
  *   harness-run.ts result  --state <file>
  *   harness-run.ts cancel  --url <harness> --state <file>
  *
+ * With the state file in `<run folder>/subruns/`, cancelling the run that uses this cancels the other one too.
+ *
  * `start` returns at once. What it does depends on the earlier runs in the state file:
  *   - none, or one that wrote no code: a new run;
  *   - one that pushed its branch: a new run that continues that branch;
@@ -31,7 +33,8 @@ import { parseArgs } from 'node:util';
 
 interface Run { key: string; id: string; how: 'new' | 'continued' | 'again' | 'same'; order: string; cursor?: string; status?: string; branch?: Branch | null }
 interface Branch { pushedTo: string; branch: string; commit: string; pullRequest: { number: number; url: string } | null }
-interface State { runs: Run[] }
+/** `url` and `id` are the last run's: where the harness looks for the runs to cancel with this one (`<run folder>/subruns/`). */
+interface State { url?: string; id?: string; runs: Run[] }
 type Json = Record<string, unknown>;
 
 /** How long a harness that does not answer is tried again: it may be restarting. */
@@ -81,7 +84,11 @@ function save(state: State): void {
   const file = required('state');
 
   fs.mkdirSync(path.dirname(file), { recursive: true });
-  fs.writeFileSync(`${ file }.tmp`, JSON.stringify(state, null, 2));
+  fs.writeFileSync(`${ file }.tmp`, JSON.stringify({
+    ...state,
+    url: values.url || state.url,
+    id:  state.runs.at(-1)?.id
+  }, null, 2));
   fs.renameSync(`${ file }.tmp`, file);
 }
 

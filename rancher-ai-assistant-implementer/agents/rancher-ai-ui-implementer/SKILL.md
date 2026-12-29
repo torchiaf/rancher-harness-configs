@@ -10,7 +10,7 @@ tests a change there on its own. You give it its work and bring back the result.
 correct its work: what is wrong is reported, not repaired.
 
 What to do is in the upstream artifacts: `sides.ui`, with its `action` and `brief`, and the `contract`. Use the bundled
-`harness-run.ts` (path under *Bundled tools*); its state file is `<run directory>/harness/ui.json`, STATE below.
+`harness-run.ts` (path under *Bundled tools*); its state file is `<run directory>/subruns/ui.json`, STATE below.
 
 - **`none`**: this side is not needed. Report `skipped`.
 - **`keep`**: the change stays as it is. `node <harness-run.ts> result --state STATE`, and report that result again.
@@ -63,7 +63,7 @@ or the harness itself.
   "summary": "Run 20261229-160102-1a2b passed: <what it did>",
   "result": "passed|failed",
   "reason": null,
-  "run": { "id": "20261229-160102-1a2b", "file": "<run directory>/harness/ui-…-result.json" },
+  "run": { "id": "20261229-160102-1a2b", "file": "<run directory>/subruns/ui-…-result.json" },
   "branch": { "pushedTo": "<owner>/rancher-ai-ui", "branch": "harness/382-…", "commit": "3f7c471", "pullRequest": null },
   "change": { "summary": "…", "changedFiles": ["…"], "testsAdded": ["…"], "e2eSpecs": ["…"], "notes": ["…"] },
   "checks": {},

@@ -71,7 +71,8 @@ whole run of its own. The dashboards of the two harnesses show theirs as they go
 
 - **Resources**: up to three test Ranchers (about 3 GB of memory each) on top of the three harnesses. The node must allow enough inotify
   instances: `sysctl -w fs.inotify.max_user_instances=512`.
-- **Cancelling a run here does not cancel the two it started**: cancel those in their own dashboards.
+- **Cancelling a run here cancels the two it started** (harness 1.3.11 or later). When it fails because of one side, the other one goes
+  on, and a rerun picks it up.
 - **Locally** the three harnesses would share one test Rancher (a single Docker container), and the two sides would replace
   each other's AI agent in it. Run them one after the other, or in a cluster.
 

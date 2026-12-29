@@ -10,7 +10,7 @@ designs, writes, reviews and tests a change there on its own. You give it its wo
 no code, and you do not correct its work: what is wrong is reported, not repaired.
 
 What to do is in the upstream artifacts: `sides.agent`, with its `action` and `brief`, and the `contract`. Use the
-bundled `harness-run.ts` (path under *Bundled tools*); its state file is `<run directory>/harness/agent.json`, STATE below.
+bundled `harness-run.ts` (path under *Bundled tools*); its state file is `<run directory>/subruns/agent.json`, STATE below.
 
 - **`none`**: this side is not needed. Report `skipped`.
 - **`keep`**: the change stays as it is. `node <harness-run.ts> result --state STATE`, and report that result again.
@@ -62,7 +62,7 @@ or the harness itself.
   "summary": "Run 20261229-160102-1a2b passed: <what it did>",
   "result": "passed|failed",
   "reason": null,
-  "run": { "id": "20261229-160102-1a2b", "file": "<run directory>/harness/agent-…-result.json" },
+  "run": { "id": "20261229-160102-1a2b", "file": "<run directory>/subruns/agent-…-result.json" },
   "branch": { "pushedTo": "<owner>/<fork>", "branch": "harness/634-…", "commit": "3f7c471", "pullRequest": null },
   "change": { "summary": "…", "changedFiles": ["…"], "testsAdded": ["…"], "notes": ["…"] },
   "checks": {},

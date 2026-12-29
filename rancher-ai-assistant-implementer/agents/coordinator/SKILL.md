@@ -72,7 +72,7 @@ the events behind it, and in which modes. Take from the criteria; do not add new
 
 With feedback, the two changes exist and something did not work. Read each failure, and the code on both branches (`git
 fetch https://github.com/<fork>.git <branch>` in your clones); the results of the runs so far are in `<run
-directory>/harness/`. For each failure decide, from the contract:
+directory>/subruns/`. For each failure decide, from the contract:
 
 - **One side does not do what it says**: that side gets it, as an entry of `fixes` in its brief: what was seen, the
   sentence of the contract, and where in its code. The contract stays.
