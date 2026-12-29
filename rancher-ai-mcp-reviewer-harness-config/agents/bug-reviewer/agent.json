@@ -1,0 +1,24 @@
+{
+  "name": "bug-reviewer",
+  "title": "Bugs",
+  "icon": "🐛",
+  "rancherIcon": "error",
+  "description": "The base review: reads the whole diff for bugs – errors that become wrong answers, patches that do more than they say, plans that differ from what runs, wrong names and pages – real problems only, never style.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git",
+    "mcp-tools.ts",
+    "rancher-sources.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings"
+    ]
+  }
+}

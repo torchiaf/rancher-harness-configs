@@ -1,0 +1,23 @@
+{
+  "name": "security-reviewer",
+  "title": "Security",
+  "icon": "🔒",
+  "rancherIcon": "lock",
+  "description": "Asks what a user, a cluster's content or another client could make the changed code do: use rights that are not the caller's, hand a secret to the model, run something on a node, give a role to the wrong person.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git",
+    "rancher-sources.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings"
+    ]
+  }
+}

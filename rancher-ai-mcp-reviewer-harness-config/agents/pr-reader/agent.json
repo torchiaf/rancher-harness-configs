@@ -1,0 +1,29 @@
+{
+  "name": "pr-reader",
+  "title": "PR Reader",
+  "icon": "📥",
+  "rancherIcon": "github",
+  "description": "Reads the pull request – description, diff, linked issues and their threads, existing review comments, CI results, related pull requests of the agent and the UI – into the run's review folder, checks out its head, lists the tools it adds or changes, decides how much review it needs, and writes the acceptance criteria it is judged against.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "gh",
+    "git",
+    "mcp-tools.ts"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "pr",
+      "scope",
+      "issue",
+      "files",
+      "criteria",
+      "openQuestions"
+    ]
+  }
+}

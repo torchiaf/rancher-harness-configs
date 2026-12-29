@@ -1,0 +1,25 @@
+{
+  "name": "rancher-api-reviewer",
+  "title": "Rancher API",
+  "icon": "📚",
+  "rancherIcon": "sources",
+  "description": "Checks what the code assumes about Rancher – fields, labels, settings, endpoints, webhook rules, what a write triggers, which kinds of cluster – in Rancher's own source at the released version, and files each assumption that is false.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git",
+    "gh",
+    "rancher-sources.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "assumptions",
+      "findings"
+    ]
+  }
+}

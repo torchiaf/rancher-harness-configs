@@ -1,0 +1,24 @@
+{
+  "name": "tool-reviewer",
+  "title": "Tool Design",
+  "icon": "🧰",
+  "rancherIcon": "ai",
+  "description": "Reads the new and changed tools as the model does: which one it would pick, what it would pass, what it understands from the answer and the errors, and how many tokens every request pays for it.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git",
+    "mcp-tools.ts",
+    "rancher-sources.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings"
+    ]
+  }
+}

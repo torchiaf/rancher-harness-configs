@@ -1,0 +1,53 @@
+{
+  "mcpServers": {
+    "github": {
+      "type": "http",
+      "url": "https://api.githubcopilot.com/mcp/",
+      "headers": {
+        "Authorization": "Bearer ${GITHUB_TOKEN}"
+      },
+      "tools": [
+        "*"
+      ],
+      "settings": [
+        {
+          "key": "GITHUB_TOKEN",
+          "label": "GitHub token",
+          "secret": true,
+          "help": "Personal access token for the GitHub MCP server (also used by `gh` in the agents that use this server). Not needed with Copilot runs, which have their own GitHub access."
+        }
+      ]
+    },
+    "playwright": {
+      "type": "stdio",
+      "command": "npx",
+      "args": [
+        "-y",
+        "@playwright/mcp@latest",
+        "--ignore-https-errors",
+        "--headless",
+        "--isolated"
+      ],
+      "env": {
+        "PLAYWRIGHT_MCP_CDP_ENDPOINT": "${BROWSER_CDP_URL:-}"
+      },
+      "tools": [
+        "*"
+      ]
+    },
+    "rancher-shell-adapter-harness": {
+      "type": "http",
+      "url": "${SHELL_ADAPTER_HARNESS_URL:-http://localhost:4850}/mcp",
+      "tools": [
+        "*"
+      ],
+      "settings": [
+        {
+          "key": "SHELL_ADAPTER_HARNESS_URL",
+          "label": "Shell Adapter harness URL",
+          "help": "Base URL of the Rancher Shell Adapter harness's API, without /mcp (default http://localhost:4850). In a cluster: its Service, e.g. http://rancher-harness-shell-adapter.rancher-harness.svc.cluster.local."
+        }
+      ]
+    }
+  }
+}

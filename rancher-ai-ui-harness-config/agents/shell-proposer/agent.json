@@ -1,0 +1,27 @@
+{
+  "name": "shell-proposer",
+  "title": "Shell Proposer",
+  "icon": "\ud83e\udde9",
+  "rancherIcon": "github",
+  "description": "Finds what the Rancher shell is missing for this change – generic components built from scratch, and shell APIs or behaviour it had to work around – and hands each need to the Rancher Shell Adapter harness, which implements it in rancher/dashboard with a pull request.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [
+    "rancher-shell-adapter-harness"
+  ],
+  "tools": [
+    "git"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "proposals"
+    ],
+    "nonEmptyUnless": {
+      "proposals": "noProposalReason"
+    }
+  }
+}

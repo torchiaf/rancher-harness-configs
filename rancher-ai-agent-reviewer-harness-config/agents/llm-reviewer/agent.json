@@ -1,0 +1,22 @@
+{
+  "name": "llm-reviewer",
+  "title": "LLM Behaviour",
+  "icon": "🧠",
+  "rancherIcon": "ai",
+  "description": "Reviews what the model will receive and answer: prompts, tool descriptions, context size and token cost, streaming and differences between providers.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings"
+    ]
+  }
+}

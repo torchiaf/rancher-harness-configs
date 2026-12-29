@@ -1,0 +1,44 @@
+{
+  "name": "rancher",
+  "title": "Rancher+Liz",
+  "icon": "🐮",
+  "rancherIcon": "cluster",
+  "description": "Provides the Rancher the change is tested against: creates it (or reuses it when it is up) and installs the AI agent with llm-mock as its LLM.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [
+    {
+      "key": "TEST_USERNAME",
+      "label": "Rancher e2e username",
+      "secret": false,
+      "help": "Admin username of the test Rancher (and the e2e login).",
+      "required": true
+    },
+    {
+      "key": "TEST_PASSWORD",
+      "label": "Rancher e2e password",
+      "secret": true,
+      "help": "Admin password of the test Rancher (and the e2e login).",
+      "required": true
+    },
+    {
+      "key": "TEST_RANCHER_NAMESPACE",
+      "label": "Test Rancher namespace",
+      "help": "In a cluster: the namespace it runs in, one of the harness chart's rbac.namespaces that no other harness uses. Empty: rancher-harness-test. Not used locally (a Docker container)."
+    }
+  ],
+  "mcp": [],
+  "tools": [
+    "deploy-rancher.sh",
+    "deploy-ai-agent.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "api",
+      "kubeconfig"
+    ]
+  }
+}

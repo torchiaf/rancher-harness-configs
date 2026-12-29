@@ -1,0 +1,31 @@
+{
+  "name": "review-publisher",
+  "title": "Review Publisher",
+  "icon": "📤",
+  "rancherIcon": "upload",
+  "description": "Files the review's comments on the pull request as a pending GitHub review, which only its owner sees until they submit it. Never submits.",
+  "args": {
+    "rerunEnabled": true,
+    "enabled": false
+  },
+  "settings": [
+    {
+      "key": "REVIEW_TOKEN",
+      "label": "GitHub token (pending review)",
+      "secret": true,
+      "help": "Token of the person the review is filed for, with \"Pull requests: write\" on rancher/rancher-ai-mcp (a classic token with public_repo). Empty: the GitHub token of the Settings (GH_TOKEN). The pending review belongs to the token's owner, and only they can see and submit it."
+    }
+  ],
+  "mcp": [],
+  "tools": [
+    "gh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "review",
+      "filed"
+    ]
+  }
+}

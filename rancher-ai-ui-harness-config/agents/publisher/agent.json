@@ -1,0 +1,39 @@
+{
+  "name": "publisher",
+  "title": "Publisher",
+  "icon": "📤",
+  "rancherIcon": "git",
+  "description": "Pushes the tested branch to a fork on GitHub and opens a draft pull request for it in rancher/rancher-ai-ui, with the recordings of the change working embedded.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [
+    {
+      "key": "PUSH_REPO",
+      "label": "Fork to push to",
+      "required": true,
+      "help": "Your fork of rancher/rancher-ai-ui, as owner/repo or its GitHub URL, e.g. torchiaf/rancher-ai-ui or https://github.com/torchiaf/rancher-ai-ui. The branch is pushed there and the draft pull request is opened from it."
+    },
+    {
+      "key": "PUSH_TOKEN",
+      "label": "GitHub token for the fork",
+      "secret": true,
+      "help": "Token with \"Contents: write\" on the fork (the branch, and the recordings on its harness-media branch) and permission to open pull requests on rancher/rancher-ai-ui (a classic token with public_repo). Empty: the agent uses its existing `gh` login."
+    }
+  ],
+  "mcp": [],
+  "tools": [
+    "git",
+    "gh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "branch",
+      "commit",
+      "pushedTo",
+      "pullRequest"
+    ]
+  }
+}

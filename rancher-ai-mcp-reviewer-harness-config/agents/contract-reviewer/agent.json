@@ -1,0 +1,25 @@
+{
+  "name": "contract-reviewer",
+  "title": "Contracts",
+  "icon": "🤝",
+  "rancherIcon": "document",
+  "description": "What the change breaks on the other side: the confirmation the user sees before a write, the agent that reads the answers, the UI's links, read-only mode, local MCP clients, the chart that starts the server.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git",
+    "gh",
+    "mcp-tools.ts",
+    "rancher-sources.sh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings"
+    ]
+  }
+}

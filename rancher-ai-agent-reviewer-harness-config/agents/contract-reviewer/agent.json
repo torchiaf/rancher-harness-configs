@@ -1,0 +1,23 @@
+{
+  "name": "contract-reviewer",
+  "title": "Contracts",
+  "icon": "🔌",
+  "rancherIcon": "document",
+  "description": "Follows everything the pull request changes that something else relies on – the chat UI, the MCP server, the three agent modes, stored conversations, the chart and the CRD of installed versions – and files what breaks there.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "gh",
+    "git"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings"
+    ]
+  }
+}
