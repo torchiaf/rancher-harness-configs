@@ -1,6 +1,6 @@
 # rancher-harness-configs
 
-The configurations of [Rancher Harness](https://github.com/torchiaf/rancher-harness), in one place.
+A collection of [Rancher Harness](https://github.com/torchiaf/rancher-harness) configurations, in one place.
 
 The harness is only the engine: it runs a pipeline of AI agents, each in a coding agent CLI (GitHub Copilot CLI, Claude
 Code). What a pipeline does is up to its configuration – a folder with the steps, the agents and what they know. Each
