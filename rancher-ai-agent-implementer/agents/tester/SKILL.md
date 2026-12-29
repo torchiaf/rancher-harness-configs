@@ -117,9 +117,19 @@ agent or a chat that is not theirs.
 
 A change that shows in the **UI**: open `<api>` in the browser (the Playwright MCP tools, headless, 1280×800), log in,
 open the assistant from the header and do the same there. The UI extension is the released one: what needs a companion
-change in it is not a failure. It loads only on Rancher Prime: when `curl -sk <api>/rancherversion`
-says `"RancherPrime":"false"`, or the deploy tool could not install it, skip this and the recording, and say it. The
-WebSocket conversations are what the UI receives.
+change in it is not a failure. It could not be installed (the deploy tool says so): skip this and the recording, and say
+it; the WebSocket conversations are what the UI receives.
+
+The extension runs only on Rancher Prime, which the test Rancher is not. Do what the UI's own e2e tests do
+(`cypress/support/e2e.ts` in rancher-ai-ui): **before the first page**, in every new browser session, run this with
+`browser_run_code_unsafe` (`browser_run_code` in other versions). It changes only what this browser sees:
+
+```js
+async (page) => { await page.context().route('**/rancherversion', async (route) => {
+  const response = await route.fetch();
+  await route.fulfill({ response, json: { ...await response.json(), RancherPrime: 'true' } });
+}); }
+```
 
 A very rare case, or one that only a hand-made request shows, is not a failure: this code must stay simple.
 

@@ -1,0 +1,31 @@
+{
+  "name": "rancher-ai-ui-implementer",
+  "title": "Rancher AI UI Implementer",
+  "icon": "🎨",
+  "rancherIcon": "brush-icon",
+  "description": "Has the UI side written by its own harness: starts a run there with the brief and the contract, its issue analysis turned off, follows it to the end and brings back the tested branch. No pull request is opened yet.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [
+    {
+      "key": "UI_IMPLEMENTER_URL",
+      "label": "AI UI implementer harness",
+      "required": true,
+      "help": "Base URL of the harness that runs the rancher-ai-ui-implementer configuration, without /api or /mcp. In a cluster its Service, e.g. http://rancher-harness.rancher-harness.svc.cluster.local. That harness needs its own fork and token (PUSH_REPO, PUSH_TOKEN)."
+    }
+  ],
+  "mcp": [],
+  "tools": [
+    "harness-run.ts"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "result",
+      "run",
+      "branch"
+    ]
+  }
+}

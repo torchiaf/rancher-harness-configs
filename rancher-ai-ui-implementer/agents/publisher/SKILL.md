@@ -78,6 +78,12 @@ screenshot shows the screenshot inline instead. No `media`, or an upload fails: 
      `_Opened automatically by Rancher Harness._`
 3. Never mark it ready for review, merge it, request reviewers or comment on the issue.
 
+## Only the branch
+
+When the run input `pullRequest` is `no`, somebody else opens the pull request: do all of the above – the checks, the
+push, the recordings – but open no pull request and comment on none. Report `"pullRequest": null` (or the existing one
+that was continued) and what you would have opened: `"proposedPullRequest": { "title": "…", "body": "…" }`.
+
 ## Output
 
 ```json

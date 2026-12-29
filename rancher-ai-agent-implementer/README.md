@@ -26,6 +26,10 @@ issue ─► design ─┬─► implement ─► review ─► test ─► publ
 What the review and the tests report goes back to `implement`, up to 3 times. Only a change that passed is published. The
 fast checks come first: when they fail, or the review found something to fix, the test Rancher is not used at all.
 
+Another harness can do the analysis and hand it over, as [rancher-ai-assistant-implementer](../rancher-ai-assistant-implementer)
+does: with the optional inputs `brief` (the issue brief; turn the `issue` step off with it) and `pullRequest` = `no` (push the
+branch, open no pull request).
+
 ```text
 harness.config.json          steps, loop, limits, runners, run input, target repo
 agents/<name>/               each agent (SKILL.md + agent.json)
@@ -49,8 +53,8 @@ As the repository's end-to-end CI does, minus the image build (there is no Docke
 chart on the published `head` image, with the changed code mounted over the image's and the dependencies of its
 `uv.lock`. A change of `package/Dockerfile` is therefore not tested. The model is
 [`llm-mock`](https://github.com/rancher-sandbox/rancher-ai-llm-mock), whose answers the Tester decides; with the *Real
-model* settings, a real one too, for changes of prompts and providers. The UI is its released extension, which
-loads only on Rancher Prime: on another Rancher the assistant is tested over its WebSocket only, without a recording.
+model* settings, a real one too, for changes of prompts and providers. The UI is its released extension. It
+runs only on Rancher Prime, so the Tester's browser sets the Prime flag, as the UI's own e2e tests do.
 
 ## Settings
 

@@ -1,0 +1,26 @@
+{
+  "name": "issues-analyst",
+  "title": "Issues Analyst",
+  "icon": "📋",
+  "rancherIcon": "github",
+  "description": "Reads the UI and the AI agent tickets of the work together, with their threads and what they link; writes one list of acceptance criteria and says which side each needs – the UI, the AI agent or both – and what is already done or in progress on each. Stops the run when there is nothing to implement.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "gh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "type",
+      "issues",
+      "acceptanceCriteria",
+      "sides",
+      "openQuestions"
+    ]
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "name": "coordinator",
+  "title": "Coordinator",
+  "icon": "🧭",
+  "rancherIcon": "sources",
+  "description": "Writes the contract between the UI and the AI agent – every event, field and order, with examples, and what happens when only one of them is updated – so both can be written at the same time. Gives each side its brief. When the changes do not work together, finds which side is wrong and sends only that one back.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git",
+    "gh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "contract",
+      "sides",
+      "together"
+    ]
+  }
+}

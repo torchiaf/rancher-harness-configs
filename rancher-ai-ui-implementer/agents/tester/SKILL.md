@@ -131,6 +131,18 @@ launch other browsers yourself.
 
 ### Visual check (Playwright)
 
+The extension runs only on Rancher Prime. In a Rancher that is not (the test Rancher; `yarn dev` does this by itself), the
+Cypress tests set the flag themselves (`cypress/support/e2e.ts`); do the same in the Playwright browser, also for the
+recordings: **before the first page**, in every new browser session, run this with `browser_run_code_unsafe`
+(`browser_run_code` in other versions):
+
+```js
+async (page) => { await page.context().route('**/rancherversion', async (route) => {
+  const response = await route.fetch();
+  await route.fulfill({ response, json: { ...await response.json(), RancherPrime: 'true' } });
+}); }
+```
+
 With the Playwright MCP server (`@playwright/mcp`): navigate to `TEST_BASE_URL` (as set above), open the chat (Alt+K), reproduce the
 feature, take screenshots, and compare them with the Figma screenshots from the design spec. Report
 concrete differences (spacing, color variable, missing state) – not "looks different".
@@ -163,6 +175,9 @@ E2E coverage is mandatory for user-facing criteria (anything a user can see or d
 
 - Each one must be covered by a Cypress `it(...)` in one of the change's `e2eSpecs`. A Jest test
   alone is not enough: report `kind: "coverage"` with a hint naming the missing spec/case.
+- Not a criterion the issue brief marks `"checkedTogether": true`: the AI agent of this Rancher does not do its part yet.
+  It is tested later, with the changed one. Here a Jest test on the examples of the brief's contract covers it, and it
+  must do no harm with the released AI agent.
 - This review is static and applies even when the e2e *run* is `skipped` (no Rancher instance):
   read the specs and check that they exercise the criterion with real assertions.
 - If `e2eSpecs` is empty, accept it only when `e2eSkipReason` is credible (no user-visible change);

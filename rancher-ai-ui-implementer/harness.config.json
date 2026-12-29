@@ -203,6 +203,19 @@
       "type": "text",
       "placeholder": "SURE-1234 or https://jira.suse.com/browse/SURE-1234",
       "help": "The Jira ticket of the change, read by the Jira Analyst."
+    },
+    {
+      "key": "brief",
+      "label": "Issue brief",
+      "type": "text",
+      "help": "For a harness that calls this one: the analysis of the issue, when it was already done. Turn the issue step off with it."
+    },
+    {
+      "key": "pullRequest",
+      "label": "Pull request",
+      "type": "text",
+      "placeholder": "no",
+      "help": "\"no\": only push the branch to the fork, and report the pull request it would open. Empty: open it."
     }
   ],
   "install": {

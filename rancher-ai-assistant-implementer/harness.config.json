@@ -1,0 +1,194 @@
+{
+  "$comment": "Pipeline that implements issues of Rancher's AI assistant that need its UI (rancher/rancher-ai-ui) and its AI agent (rancher/rancher-ai-agent), run by Rancher Harness. It writes the contract between the two, has each side implemented by its own harness, in parallel, tests both changes together in one Rancher, and opens the two draft pull requests. The loop goes back to the plan, which sends back only the side that has something to fix.",
+  "name": "rancher-ai-assistant-implementer",
+  "target": {
+    "repo": "rancher/rancher-ai-ui",
+    "path": "../rancher-ai-assistant",
+    "setup": [
+      "bash",
+      "-c",
+      "set -e\nexport PATH=\"$HOME/.local/bin:$PATH\"\ncommand -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=\"$HOME/.local/bin\" UV_NO_MODIFY_PATH=1 sh\nyarn install --frozen-lockfile --production=false"
+    ]
+  },
+  "toolsDir": "tools",
+  "runner": "simulate",
+  "runners": {
+    "copilot": {
+      "command": [
+        "copilot",
+        "-p",
+        "{prompt}",
+        "--allow-all-tools",
+        "--allow-all-paths",
+        "--add-dir",
+        "{runDir}",
+        "--add-dir",
+        "{toolsDir}",
+        "--additional-mcp-config",
+        "@{mcpConfig}"
+      ],
+      "modelArgs": [
+        "--model",
+        "{model}"
+      ],
+      "title": "GitHub Copilot CLI",
+      "icon": "icon-github",
+      "login": "npm i -g @github/copilot, then run `copilot` and /login – or set GH_TOKEN.",
+      "settings": [
+        {
+          "key": "GH_TOKEN",
+          "label": "GitHub token (Copilot)",
+          "secret": true,
+          "help": "Fine-grained PAT with the \"Copilot Requests\" permission. Not needed if you logged in with `copilot` → /login."
+        }
+      ]
+    },
+    "claude": {
+      "command": [
+        "claude",
+        "-p",
+        "{prompt}",
+        "--permission-mode",
+        "acceptEdits",
+        "--mcp-config",
+        "{mcpConfig}"
+      ],
+      "modelArgs": [
+        "--model",
+        "{model}"
+      ],
+      "title": "Claude Code",
+      "icon": "icon-ai",
+      "login": "npm i -g @anthropic-ai/claude-code, then run `claude` to log in – or set ANTHROPIC_API_KEY.",
+      "settings": [
+        {
+          "key": "ANTHROPIC_API_KEY",
+          "label": "Anthropic API key",
+          "secret": true,
+          "help": "Not needed if you logged in with `claude`."
+        },
+        {
+          "key": "ANTHROPIC_BASE_URL",
+          "label": "Anthropic-compatible endpoint",
+          "secret": false,
+          "help": "Optional gateway or proxy URL. Leave empty to use the Anthropic API."
+        }
+      ]
+    },
+    "simulate": {
+      "speed": 1,
+      "failFirst": 1
+    }
+  },
+  "mcpConfig": "mcp/mcp.json",
+  "limits": {
+    "maxIterations": 3,
+    "stepTimeoutSec": 18000,
+    "runTimeoutSec": 54000,
+    "retries": 1
+  },
+  "steps": [
+    {
+      "id": "issue",
+      "agent": "issues-analyst"
+    },
+    {
+      "id": "plan",
+      "agent": "coordinator",
+      "dependsOn": [
+        "issue"
+      ]
+    },
+    {
+      "id": "ui",
+      "agent": "rancher-ai-ui-implementer",
+      "dependsOn": [
+        "plan"
+      ]
+    },
+    {
+      "id": "agent",
+      "agent": "rancher-ai-agent-implementer",
+      "dependsOn": [
+        "plan"
+      ]
+    },
+    {
+      "id": "rancher",
+      "agent": "test-rancher",
+      "dependsOn": [
+        "ui",
+        "agent"
+      ],
+      "requires": [
+        "test"
+      ]
+    },
+    {
+      "id": "test",
+      "agent": "tester",
+      "dependsOn": [
+        "issue",
+        "plan",
+        "ui",
+        "agent",
+        "rancher"
+      ]
+    },
+    {
+      "id": "publish",
+      "agent": "publisher",
+      "dependsOn": [
+        "issue",
+        "plan",
+        "ui",
+        "agent",
+        "test"
+      ],
+      "requires": [
+        "test"
+      ]
+    }
+  ],
+  "loop": {
+    "from": "test",
+    "to": "plan",
+    "until": {
+      "field": "status",
+      "equals": "pass"
+    },
+    "feedbackField": "failures"
+  },
+  "inputs": [
+    {
+      "key": "issue",
+      "label": "GitHub issue",
+      "type": "url",
+      "required": true,
+      "placeholder": "https://github.com/rancher/rancher-ai-agent/issues/634",
+      "help": "The main issue, in rancher/rancher-ai-ui or rancher/rancher-ai-agent."
+    },
+    {
+      "key": "relatedIssues",
+      "label": "Related issues",
+      "type": "urls",
+      "placeholder": "https://github.com/rancher/rancher-ai-ui/issues/382 – one per line",
+      "help": "Tickets of the same work in the other repository. The ones the issue links are found without this."
+    },
+    {
+      "key": "designLinks",
+      "label": "Figma links",
+      "type": "urls",
+      "placeholder": "https://www.figma.com/design/<key>/<name>?node-id=1-2 – one per line",
+      "help": "In addition to the Figma links in the issues. For the UI."
+    }
+  ],
+  "demo": {
+    "inputs": {
+      "issue": "https://github.com/rancher/rancher-ai-agent/issues/634",
+      "relatedIssues": [
+        "https://github.com/rancher/rancher-ai-ui/issues/382"
+      ]
+    }
+  }
+}

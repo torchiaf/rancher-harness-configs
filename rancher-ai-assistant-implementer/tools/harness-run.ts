@@ -1,0 +1,325 @@
+/**
+ * Runs another harness through its API, for one side of a change, and follows it to its end.
+ *
+ *   harness-run.ts start   --url <harness> --state <file> --key <key> --brief <file> --contract <file> [options]
+ *   harness-run.ts wait    --url <harness> --state <file> [--for <seconds>]
+ *   harness-run.ts answer  --url <harness> --state <file> --question <id> (--text <answer> | --dismiss)
+ *   harness-run.ts result  --state <file>
+ *   harness-run.ts cancel  --url <harness> --state <file>
+ *
+ * `start` returns at once. What it does depends on the earlier runs in the state file:
+ *   - none, or one that wrote no code: a new run;
+ *   - one that pushed its branch: a new run that continues that branch;
+ *   - one that ended before it pushed: the same run again from its `implement` step, where its work still is;
+ *   - one with the same work order that is still running or passed: nothing is started, `wait` follows that one.
+ * It is safe to repeat: the same --key and work order never start a second run.
+ *   --brief <file>       the issue brief of this side
+ *   --contract <file>    what the two sides agreed on. Both go to the run as its `brief` input, as they are
+ *   --note <text>        what the developer asked for, added to them
+ *   --input <key=value>  another run input (repeat it for lists)
+ *   --off <step>         a step to turn off (repeat it); one that harness does not have is ignored
+ *   --expect <name>      fail when the harness at --url runs another configuration
+ *   --questions          its agents may ask questions: `wait` returns them, `answer` answers
+ *
+ * `wait` prints each step that finishes. Exit code: 0 the run ended (its result is printed), 3 still running (call it
+ * again), 4 an agent of the run waits for an answer, 1 an error.
+ */
+import { createHash } from 'node:crypto';
+import fs from 'node:fs';
+import path from 'node:path';
+import { parseArgs } from 'node:util';
+
+interface Run { key: string; id: string; how: 'new' | 'continued' | 'again' | 'same'; order: string; cursor?: string; status?: string; branch?: Branch | null }
+interface Branch { pushedTo: string; branch: string; commit: string; pullRequest: { number: number; url: string } | null }
+interface State { runs: Run[] }
+type Json = Record<string, unknown>;
+
+/** How long a harness that does not answer is tried again: it may be restarting. */
+const RETRY_MS = { start: 30_000, other: 5 * 60_000 };
+const ENDED = ['passed', 'failed', 'cancelled'];
+/** What a run is told before its brief. */
+const INTRO = `This is the issue brief of this run, as JSON, and the contract with the other side of the change. The issue was already
+analysed and that step is turned off: wherever you look for the issue brief in the upstream artifacts, use this one.
+\`fixes\`, when there are any, come first: a joint test found them.
+
+The other side is being written at the same time, from the same contract. **The contract is fixed**: do exactly what it says,
+and use its examples in your tests. If it cannot work, do not change it and do not work around it: report \`blocked\`, quote
+the sentence and say why. The same when you need something from the other side that it does not say.`;
+const { values, positionals: [command] } = parseArgs({
+  allowPositionals: true,
+  options:          {
+    url:       { type: 'string' },
+    state:     { type: 'string' },
+    key:       { type: 'string' },
+    brief:     { type: 'string' },
+    contract:  { type: 'string' },
+    note:      { type: 'string' },
+    input:     { type: 'string', multiple: true, default: [] },
+    off:       { type: 'string', multiple: true, default: [] },
+    expect:    { type: 'string' },
+    questions: { type: 'boolean', default: false },
+    for:       { type: 'string', default: '540' },
+    question:  { type: 'string' },
+    text:      { type: 'string' },
+    dismiss:   { type: 'boolean', default: false }
+  }
+});
+
+function required(name: 'url' | 'state' | 'key' | 'question' | 'brief' | 'contract'): string {
+  const value = values[name];
+
+  if (!value) {
+    throw new Error(`--${ name } is required`);
+  }
+
+  return value;
+}
+
+const read = (): State => (fs.existsSync(required('state')) ? JSON.parse(fs.readFileSync(required('state'), 'utf8')) as State : { runs: [] });
+
+function save(state: State): void {
+  const file = required('state');
+
+  fs.mkdirSync(path.dirname(file), { recursive: true });
+  fs.writeFileSync(`${ file }.tmp`, JSON.stringify(state, null, 2));
+  fs.renameSync(`${ file }.tmp`, file);
+}
+
+function last(state: State): Run {
+  const run = state.runs.at(-1);
+
+  if (!run) {
+    throw new Error('no run was started yet');
+  }
+
+  return run;
+}
+
+/** A call to the harness, tried again when it does not answer. */
+async function call<T>(method: string, route: string, body?: Json, headers: Record<string, string> = {}): Promise<T> {
+  const url = `${ required('url').replace(/\/+$/, '') }/api/v1${ route }`;
+
+  for (const start = Date.now(); ;) {
+    let res: Response;
+
+    try {
+      res = await fetch(url, {
+        method,
+        headers: {
+          ...(body ? { 'content-type': 'application/json' } : {}),
+          ...headers
+        },
+        body: body && JSON.stringify(body)
+      });
+      if (res.status < 502 || res.status > 504) {
+        const text = await res.text();
+
+        if (!res.ok) {
+          throw Object.assign(new Error(`${ method } ${ url }: HTTP ${ res.status } ${ text.slice(0, 500) }`), { final: true });
+        }
+
+        return (text ? JSON.parse(text) : {}) as T;
+      }
+      throw new Error(`HTTP ${ res.status }`);
+    } catch (e) {
+      if ((e as { final?: boolean }).final || Date.now() - start > (command === 'start' ? RETRY_MS.start : RETRY_MS.other)) {
+        throw (e as { final?: boolean }).final ? e : new Error(`the harness at ${ required('url') } does not answer: ${ (e as Error).message }`);
+      }
+      await new Promise((r) => setTimeout(r, 5000));
+    }
+  }
+}
+
+interface Result { id: string; status: string; error?: string; steps: Record<string, { status: string; summary?: string; error?: string }>; outputs: Record<string, Json> }
+
+const resultFile = (run: Run) => path.join(path.dirname(required('state')), `${ run.key }-result.json`);
+
+/** What the caller needs of a result; the rest is in the file. */
+function digest(run: Run): Json {
+  const { status, error, steps, outputs } = JSON.parse(fs.readFileSync(resultFile(run), 'utf8')) as Result;
+  const pick = (step: string, ...keys: string[]) => outputs[step] && Object.fromEntries(keys.filter((k) => outputs[step][k] !== undefined).map((k) => [k, outputs[step][k]]));
+
+  return {
+    run:    run.id,
+    status,
+    error,
+    branch: run.branch,
+    steps:  Object.fromEntries(Object.entries(steps).map(([id, s]) => [id, [s.status, s.error || s.summary].filter(Boolean).join(' – ')])),
+    change: pick('implement', 'summary', 'changedFiles', 'testsAdded', 'e2eSpecs', 'notes'),
+    checks: pick('test', 'summary', 'checks', 'failures'),
+    pullRequest: pick('publish', 'proposedPullRequest', 'media'),
+    file:   resultFile(run)
+  };
+}
+
+function branchOf({ outputs, status }: Result): Branch | null {
+  const p = outputs.publish as Partial<Branch> | undefined;
+
+  return status === 'passed' && p && [p.pushedTo, p.branch, p.commit].every((v) => v && typeof v === 'string') ? {
+    pushedTo:    p.pushedTo!,
+    branch:      p.branch!,
+    commit:      p.commit!,
+    pullRequest: p.pullRequest || null
+  } : null;
+}
+
+async function start(): Promise<void> {
+  const state = read();
+  const key = required('key');
+  const known = state.runs.find((r) => r.key === key);
+
+  if (known) {
+    return console.log(`already started: run ${ known.id }`);
+  }
+  const config = await call<{ name: string; steps: { id: string }[] }>('GET', '/config');
+
+  if (values.expect && config.name !== values.expect) {
+    throw new Error(`the harness at ${ required('url') } runs "${ config.name }", not "${ values.expect }": check the URL`);
+  }
+  const brief = [
+    INTRO,
+    ...(values.note ? [`What the developer asked for this change:\n\n${ values.note }`] : []),
+    `## The brief\n\n\`\`\`json\n${ fs.readFileSync(required('brief'), 'utf8').trim() }\n\`\`\``,
+    fs.readFileSync(required('contract'), 'utf8').trim()
+  ].join('\n\n');
+  const order = createHash('sha256').update(brief).digest('hex');
+  const previous = state.runs.at(-1);
+  const before = previous && await call<Result>('GET', `/runs/${ previous.id }/result`);
+
+  const pushed = before && branchOf(before);
+
+  if (before && previous.order === order && (pushed || !ENDED.includes(before.status))) {
+    state.runs.push({
+      key,
+      id:  previous.id,
+      how: 'same',
+      order
+    });
+    save(state);
+
+    return console.log(`run ${ previous.id } has the same work order and ${ pushed ? 'passed' : 'is still running' }: wait follows it`);
+  }
+  if (before && !ENDED.includes(before.status)) {
+    throw new Error(`run ${ previous.id } is still ${ before.status }, with an older work order: wait for it, or cancel it`);
+  }
+  const wrote = before && before.steps.implement && !['pending', 'skipped'].includes(before.steps.implement.status);
+
+  if (before && !pushed && wrote) {
+    await call('POST', `/runs/${ previous.id }/rerun`, {
+      step:          'implement',
+      prompt:        `${ brief }\n\nThis replaces the "Issue brief" run input. Your earlier work is on the branch: go on from it.`,
+      interruptMode: values.questions
+    });
+    state.runs.push({
+      key,
+      id:     previous.id,
+      how:    'again',
+      order,
+      cursor: new Date().toISOString()
+    });
+    save(state);
+
+    return console.log(`run ${ previous.id } started again from implement`);
+  }
+  const inputs: Record<string, string | string[]> = {};
+
+  for (const pair of values.input) {
+    const [, name, value] = pair.match(/^([^=]+)=(.*)$/s) || [];
+
+    if (!name) {
+      throw new Error(`--input expects key=value, got "${ pair }"`);
+    }
+    if (value) {
+      inputs[name] = name in inputs ? [inputs[name], value].flat() : value;
+    }
+  }
+  const { id } = await call<{ id: string }>('POST', '/runs', {
+    inputs: {
+      ...inputs,
+      brief: pushed ? `${ brief }\n\n## The branch to continue\n\nThis change was started: continue its branch, on top of what is there. It is the \`existingPullRequest\` of the brief:\n\n\`\`\`json\n${ JSON.stringify({
+        number:     pushed.pullRequest?.number ?? null,
+        url:        pushed.pullRequest?.url ?? null,
+        headRepo:   pushed.pushedTo,
+        headBranch: pushed.branch,
+        headSha:    pushed.commit
+      }, null, 2) }\n\`\`\`` : brief
+    },
+    enabled:       Object.fromEntries(values.off.filter((s) => config.steps.some((c) => c.id === s)).map((s) => [s, false])),
+    interruptMode: values.questions
+  }, { 'idempotency-key': createHash('sha256').update(`${ path.resolve(required('state')) } ${ key } ${ order }`).digest('hex') });
+
+  state.runs.push({
+    key,
+    id,
+    how: pushed ? 'continued' : 'new',
+    order
+  });
+  save(state);
+  console.log(`started run ${ id }${ pushed ? `, continuing ${ pushed.branch } of ${ pushed.pushedTo }` : '' }`);
+}
+
+interface Progress { status: string; cursor: string; changes: { title: string; status: string; iteration: number; summary?: string; error?: string; at: string }[]; questions: { id: string; title: string; question: string; options?: string[] }[] }
+
+async function wait(): Promise<void> {
+  const state = read();
+  const run = last(state);
+  const deadline = Date.now() + Number(values.for) * 1000;
+
+  while (!run.status) {
+    const news = await Promise.race([
+      call<Progress>('GET', `/runs/${ run.id }/wait${ run.cursor ? `?since=${ encodeURIComponent(run.cursor) }` : '' }`),
+      new Promise<null>((r) => setTimeout(() => r(null), Math.max(0, deadline - Date.now())))
+    ]);
+
+    if (!news) {
+      console.log(`run ${ run.id } is still running: call wait again`);
+      process.exit(3);
+    }
+    for (const c of news.changes) {
+      console.log(`${ c.at.slice(11, 19) } [${ c.iteration }] ${ c.title }: ${ c.status }${ c.error || c.summary ? ` – ${ c.error || c.summary }` : '' }`);
+    }
+    run.cursor = news.cursor;
+    if (ENDED.includes(news.status)) {
+      const result = await call<Result>('GET', `/runs/${ run.id }/result`);
+
+      fs.writeFileSync(resultFile(run), JSON.stringify(result, null, 2));
+      run.status = news.status;
+      run.branch = branchOf(result);
+    }
+    save(state);
+    if (!run.status && news.questions.length) {
+      console.log(JSON.stringify({ questions: news.questions }, null, 2));
+      process.exit(4);
+    }
+  }
+  console.log(JSON.stringify(digest(run), null, 2));
+}
+
+async function main(): Promise<void> {
+  switch (command) {
+    case 'start': return start();
+    case 'wait': return wait();
+    case 'result': {
+      const run = last(read());
+
+      return console.log(run.status ? JSON.stringify(digest(run), null, 2) : `run ${ run.id } has not ended: call wait`);
+    }
+    case 'answer':
+      if (!values.dismiss && !values.text) {
+        throw new Error('--text or --dismiss is required');
+      }
+      await call('POST', `/runs/${ last(read()).id }/questions/${ encodeURIComponent(required('question')) }`, values.dismiss ? { dismiss: true } : { answer: values.text });
+
+      return console.log('answered: call wait again');
+    case 'cancel':
+      await call('POST', `/runs/${ last(read()).id }/cancel`, {});
+
+      return console.log('cancelled: call wait to see it end');
+    default: throw new Error('usage: harness-run.ts start|wait|answer|result|cancel … (see the top of the file)');
+  }
+}
+
+main().then(() => process.exit(), (err: Error) => {
+  console.error(`✖ ${ err.message }`);
+  process.exit(1);
+});

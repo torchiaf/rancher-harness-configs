@@ -36,6 +36,10 @@ turned off also turns off the steps that `require` it: `rancher` requires `test`
 `harness.config.json`, the fields of the New-run form) are the **GitHub issue** (`issue`, required), **Figma links**
 (`designLinks`) and a **Jira ticket** (`jira`); every agent gets all of them.
 
+Another harness can do the analysis and hand it over, as [rancher-ai-assistant-implementer](../rancher-ai-assistant-implementer)
+does: with the optional inputs `brief` (the issue brief; turn the `issue` step off with it) and `pullRequest` = `no` (push the
+branch, open no pull request).
+
 ```text
 harness.config.json                   steps, loop, limits, runners, run inputs, target repo
 agents/<name>/{SKILL.md,agent.json}   the agents above

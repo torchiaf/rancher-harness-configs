@@ -1,0 +1,73 @@
+{
+  "name": "tester",
+  "title": "Tester",
+  "icon": "🧪",
+  "rancherIcon": "flask",
+  "description": "Puts both changes in one Rancher – the UI built from its branch, the AI agent from its own – and uses the assistant in the browser as a user does: every criterion that needs both, in each mode, and each change with the released other side. Says which side is wrong when something fails; records what works for the pull requests.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [
+    {
+      "key": "TEST_USERNAME",
+      "label": "Test Rancher user",
+      "help": "Admin user to log in to the test Rancher with, e.g. admin.",
+      "required": true
+    },
+    {
+      "key": "TEST_PASSWORD",
+      "label": "Test Rancher password",
+      "secret": true,
+      "help": "Its password.",
+      "required": true
+    },
+    {
+      "key": "AI_AGENT_LLM_PROVIDER",
+      "label": "Real model: provider",
+      "help": "openai, gemini, bedrock or generic-openai – to also try, with a real model, what depends on its answers (prompts, tool choice). Empty: only llm-mock, whose answers the test decides; no key needed."
+    },
+    {
+      "key": "AI_AGENT_LLM_MODEL",
+      "label": "Real model: name",
+      "help": "e.g. gpt-5.5 (what the CI of rancher-ai-agent uses)."
+    },
+    {
+      "key": "AI_AGENT_LLM_API_KEY",
+      "label": "Real model: API key",
+      "secret": true,
+      "help": "Its key (for bedrock, the bearer token)."
+    },
+    {
+      "key": "AI_AGENT_LLM_URL",
+      "label": "Real model: URL",
+      "help": "Only for a compatible or private endpoint."
+    },
+    {
+      "key": "AI_AGENT_LLM_REGION",
+      "label": "Real model: region",
+      "help": "Only for bedrock, e.g. us-east-1."
+    }
+  ],
+  "mcp": [
+    "playwright"
+  ],
+  "tools": [
+    "git",
+    "yarn",
+    "deploy-ai-agent.sh",
+    "deploy-ui-extension.sh",
+    "ai-agent-chat.ts",
+    "browser-sidecar.ts",
+    "screen-record.ts"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "checks",
+      "criteria",
+      "failures",
+      "evidence"
+    ]
+  }
+}

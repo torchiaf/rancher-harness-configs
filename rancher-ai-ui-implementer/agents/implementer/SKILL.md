@@ -62,6 +62,8 @@ Every user-facing change (new feature, changed behaviour, UI bug fix) ships with
 - List every spec you added or changed in `e2eSpecs`. It may be empty **only** for changes with no
   user-visible effect (pure refactor, types, build or CI only); then explain why in `e2eSkipReason`.
   An empty `e2eSpecs` without a reason is rejected.
+- A criterion the issue brief marks `"checkedTogether": true` needs a change of the AI agent that is not released yet:
+  cover it with Jest, on the exact examples of the brief's contract. It needs no e2e spec here.
 - You cannot run Cypress without a Rancher instance: make sure the spec type-checks and lints;
   it is run during validation.
 

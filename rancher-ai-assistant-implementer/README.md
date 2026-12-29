@@ -1,0 +1,100 @@
+# rancher-ai-assistant-implementer
+
+An AI pipeline that implements issues of Rancher's AI assistant that need **both** its chat UI
+([`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui)) and its AI agent
+([`rancher/rancher-ai-agent`](https://github.com/rancher/rancher-ai-agent)). It does not write the code itself: it agrees on
+what the two sides say to each other, has each side written by the harness that is made for it, at the same time, then
+tests both changes together in one Rancher and opens the two **draft** pull requests, linked to each other.
+
+It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-harness), which runs it. It needs two more
+harnesses: [rancher-ai-ui-implementer](../rancher-ai-ui-implementer) and
+[rancher-ai-agent-implementer](../rancher-ai-agent-implementer).
+
+## Pipeline
+
+```text
+                ┌─► ui    (another harness) ─┐
+issue ─► plan ──┤                            ├─► rancher ─► test ─► publish
+          ▲     └─► agent (another harness) ─┘               │
+          └──────────── what does not work together ─────────┘
+```
+
+| Step | Agent | What it does |
+|---|---|---|
+| `issue` | Issues Analyst | Reads the UI and the AI agent tickets together, with what they link. One list of criteria, as a user sees them, each with the side that has to change. **Stops the run** when there is nothing to do. |
+| `plan` | Coordinator | Writes the **contract**: every message the two sides exchange for this change, with exact examples, and what happens when only one of them is updated. Then a brief for each side, with its own part only. |
+| `ui` | Rancher AI UI Implementer | Starts a run of the UI harness with that brief, follows it, brings back the tested branch. |
+| `agent` | Rancher AI Agent Implementer | The same with the AI agent harness, in parallel. |
+| `rancher` | Test Rancher | Creates a Rancher, or reuses it when it is up. |
+| `test` | Tester | Installs both branches in it and uses the assistant in the browser: what needs both sides, then each change with the released other side. Says **which side** is wrong. |
+| `publish` | Publisher | Opens the two draft pull requests, each with a link to the other and which one to release first. |
+
+When only one side is needed, the other one is skipped – and the harness of that side alone would do.
+
+## How the two sides stay in step
+
+- **The issue is analysed once.** The runs of the two harnesses start with their own analysis turned off (`enabled: { "issue": false }`)
+  and get its result as their `brief` input. The steps that know their repository – the design of the AI agent's change, the Figma
+  designs and the components of the UI – still run there.
+- **The contract comes before the code.** Both sides get the same file, byte for byte, and build their tests on its examples. Neither
+  can change it: one that cannot follow it stops and says why, and the Coordinator writes the next version.
+- **They share nothing else.** Two repositories, two harnesses, each with its own checkout and its own test Rancher: there is no file
+  or environment the two could overwrite for each other.
+- **They meet in the joint test.** What does not work goes back to the Coordinator, which decides from the contract which side has
+  to change. Only that one runs again, on top of its branch; the other is kept. Up to 3 times.
+- **No pull request before both work.** The two harnesses only push their branches to your forks (`pullRequest: no`). An existing pull
+  request that is continued gets the new commits earlier.
+
+## Run it
+
+It runs in a cluster, where each harness has its own test Rancher. Install the three of them, each in its namespace:
+
+| Harness | Needs |
+|---|---|
+| [rancher-ai-ui-implementer](../rancher-ai-ui-implementer) | its fork (`PUSH_REPO`), `PUSH_TOKEN` |
+| [rancher-ai-agent-implementer](../rancher-ai-agent-implementer) | its own fork, `PUSH_TOKEN` |
+| this one | the settings below |
+
+```bash
+helm install rancher-harness-ai-assistant-implementer oci://ghcr.io/torchiaf/charts/rancher-harness --version <x.y.z> \
+  -n rancher-harness-ai-assistant-implementer --create-namespace \
+  --set config.git.url=https://github.com/torchiaf/rancher-harness-configs --set config.git.path=rancher-ai-assistant-implementer \
+  --set "rbac.namespaces={rancher-harness-ai-assistant-implementer-test}" \
+  --set settings.env.TEST_RANCHER_NAMESPACE=rancher-harness-ai-assistant-implementer-test \
+  --set settings.env.UI_IMPLEMENTER_URL=http://<ui release>.<its namespace>.svc.cluster.local \
+  --set settings.env.AI_AGENT_IMPLEMENTER_URL=http://<ai agent release>.<its namespace>.svc.cluster.local \
+  --set-file settingsFile=./harness.settings.json
+```
+
+Then **New run**, with the main issue and, if it has one, its ticket in the other repository. A run takes hours: each side is a
+whole run of its own. The dashboards of the two harnesses show theirs as they go.
+
+- **Resources**: up to three test Ranchers (about 3 GB of memory each) on top of the three harnesses. The node must allow enough inotify
+  instances: `sysctl -w fs.inotify.max_user_instances=512`.
+- **Cancelling a run here does not cancel the two it started**: cancel those in their own dashboards.
+- **Locally** the three harnesses would share one test Rancher (a single Docker container), and the two sides would replace
+  each other's AI agent in it. Run them one after the other, or in a cluster.
+
+## Settings
+
+| Setting | Used by | |
+|---|---|---|
+| `UI_IMPLEMENTER_URL` | Rancher AI UI Implementer | Required: base URL of the harness with `rancher-ai-ui-implementer`. In a cluster, its Service. |
+| `AI_AGENT_IMPLEMENTER_URL` | Rancher AI Agent Implementer | Required: the same for `rancher-ai-agent-implementer`. |
+| `GH_TOKEN` | Copilot runner, `gh` | Must be able to read the public repositories of the rancher organization. |
+| `PUSH_TOKEN` | Publisher | Opens the pull requests: a token of the owner of the forks (classic, `public_repo`). Empty: the existing `gh` login. |
+| `TEST_USERNAME`, `TEST_PASSWORD` | Test Rancher, Tester | Required: the admin login the test Rancher gets. |
+| `TEST_RANCHER_NAMESPACE`, `TEST_RANCHER_IMAGE` | Test Rancher | In a cluster, the namespace it runs in; which Rancher (e.g. `rancher/rancher:v2.15-head`). |
+| `AI_AGENT_LLM_PROVIDER`, `_MODEL`, `_API_KEY`, `_URL`, `_REGION` | Tester | Optional: a real model to also test with. It costs tokens. |
+
+## Files
+
+```text
+harness.config.json              steps, loop, limits, runners, run inputs, target repo (rancher-ai-ui, built for the joint test)
+agents/<name>/                   each agent (SKILL.md + agent.json)
+tools/harness-run.ts             starts a run of another harness, follows it, continues earlier work
+tools/deploy-ui-extension.sh     builds a checkout of the UI and loads it into the test Rancher
+tools/deploy-ai-agent.sh         runs a checkout of the AI agent in it, with llm-mock as its model
+tools/ai-agent-chat.ts           talks to it as the UI does, and controls llm-mock's answers
+mcp/mcp.json                     MCP servers: Playwright (headless; the browser sidecar's Chrome in a cluster)
+```
