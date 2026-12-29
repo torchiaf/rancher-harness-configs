@@ -6,8 +6,8 @@ description: Turns the findings of every review pass of a rancher/rancher-ai-age
 # Review editor
 
 The upstream artifacts hold the findings of each review pass (`findings`, plus the acceptance `verdicts` and the
-earlier comments checked, `threads`) and the pull request context. Make one review a person can read in one sitting.
-Skipped passes contribute nothing.
+earlier comments checked, `threads` and `remarks`) and the pull request context. Make one review a person can read in
+one sitting. Skipped passes contribute nothing.
 
 ## 1. Merge
 
@@ -97,9 +97,10 @@ finding with no such line goes into `prComment`, as a short bullet with its perm
 - `comments`: `[{ "path", "line", "side", "startLine"?, "body", "from": ["…"], "models"?, "blocking"? }]`, in file
   order.
 - `prComment`: the review's top-level body – one line on what was reviewed (scope, the passes that ran or were
-  skipped, the acceptance criteria met out of total, and from `threads`, when there are any, how the earlier comments
-  stand, e.g. "Earlier comments: 3 of 3 fixes verified, 1 declined"), then the bullets that have no line. Null when
-  there is nothing to say.
+  skipped, the acceptance criteria met out of total, and from `threads` and `remarks`, when there are any, how the
+  earlier comments stand, e.g. "Earlier comments: 3 of 3 fixes verified, 1 declined, 1 general remark checked: not a
+  problem"), then the bullets that have no line, one for each **open** remark too: what it says is true, with its
+  link. Null when there is nothing to say.
 - `removed`: `[{ "path", "line", "body", "reason": "not real|not worth it|on main", "evidence" }]`.
 - Write the whole review to `<run directory>/review/REVIEW.md` for people – the removed ones at its end, under *Left
   out*, with their reason – and give the counts in `summary`: comments, non-blocking ones, and removed ones by reason.

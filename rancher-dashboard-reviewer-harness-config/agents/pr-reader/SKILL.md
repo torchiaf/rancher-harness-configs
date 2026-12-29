@@ -23,7 +23,19 @@ Write to `<run directory>/review/` (create it):
 R=<run directory>/review; mkdir -p $R; N=<number>
 gh pr view $N -R rancher/dashboard --json number,url,title,body,author,state,isDraft,baseRefName,baseRefOid,headRefName,headRefOid,files,closingIssuesReferences,labels > $R/pr.json
 gh pr diff $N -R rancher/dashboard > $R/pr.diff
-gh pr view $N -R rancher/dashboard --json reviews,comments > $R/discussion.json
+```
+
+**The conversation**: the text people and bots wrote with their reviews and below the pull request, oldest first. A
+remark there belongs to no line, so nobody can resolve it. Without the HTML, which would hide it:
+
+```bash
+{ gh api repos/rancher/dashboard/pulls/$N/reviews --paginate; gh api repos/rancher/dashboard/issues/$N/comments --paginate; } |
+  jq -s 'add | map(select(.state != "PENDING") | {
+      url: .html_url, author: .user.login, association: .author_association, at: (.submitted_at // .created_at), state,
+      body: ((.body // "") | gsub("<!--.*?-->"; ""; "s")
+        | gsub("</?(picture|source|img|details|summary|strong|em|b|i|br|sub|sup|a|p|div|span|h[1-6]|ul|ol|li|table|thead|tbody|t[rdh])\\b[^>]*>"; "")
+        | gsub("\\s*\n\\s*"; "\n") | gsub("^\\s+|\\s+$"; "")) })
+    | map(select(.body != "")) | sort_by(.at)' > $R/discussion.json
 ```
 
 **The review threads**, with what REST does not tell – whether each is resolved, and its replies together:
@@ -48,9 +60,8 @@ jq --arg t "$T" 'map(.comments |= map(select(.createdAt <= $t)) | select(.commen
   $R/threads.json > $R/t && mv $R/t $R/threads.json
 ```
 
-Replace `files` with `git diff --name-status` of the same range, and drop every review, conversation comment and issue
-comment created after `T` from `discussion.json` and `issue.json` – later ones may already discuss the bugs the review
-has to find.
+Replace `files` with `git diff --name-status` of the same range, and drop every entry of `discussion.json` and every
+issue comment of `issue.json` written after `T` – later ones may already discuss the bugs the review has to find.
 
 **The issue.** `closingIssuesReferences`, else `Fixes #N`, `Closes #N` or `Part of #N` in the body, else an issue link in
 the body. Fetch its whole thread – every comment, not only the opening post – with

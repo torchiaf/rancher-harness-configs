@@ -13,7 +13,7 @@ It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-
 | Step | Agent | What it does |
 |---|---|---|
 | `context` | PR Reader | Fetches the pull request, its diff, its issue with every comment and the existing review comments with their threads (resolved or not) into the run's `review/` folder; checks out its head; decides the scope (`code`, `dependency-only`, `ci-only`, `docs-only`); writes the numbered, testable acceptance criteria from the issue thread, each linked to the words that ask for it. |
-| `acceptance` | Acceptance | Checks each criterion in the tests and the code; files those not fully met. Then checks each earlier review comment – of people and bots – that was resolved or answered "fixed": when the problem is still there, it is filed with the link to its thread. Declined points stay closed, open ones are not repeated. |
+| `acceptance` | Acceptance | Checks each criterion in the tests and the code; files those not fully met. Then checks each earlier review comment – of people and bots – that was resolved or answered "fixed": when the problem is still there, it is filed with the link to its thread. Declined points stay closed, open ones are not repeated. The general remarks of a review, which belong to no line, get a verdict too. |
 | `bugs` | Bugs | The base review: bugs, missed edge cases, security and performance problems. Never style. |
 | `simplify` | Simplicity | A meaningfully simpler way to write what the pull request adds, proven to behave the same. |
 | `side-effects` | Side Effects | What the change breaks for other users of what it touched: shared code, component contracts, styles, keys, test ids, the `@rancher/shell` API. |

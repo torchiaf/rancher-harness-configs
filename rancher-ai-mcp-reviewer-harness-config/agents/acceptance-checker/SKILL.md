@@ -39,7 +39,7 @@ Also return `verdicts`: `[{ "id": "AC1", "verdict": "met|partly|not met|not in t
 
 A thread that was resolved, or answered "fixed", says that somebody thinks it is done – not that it is. `threads.json`
 in the run's review folder holds the review threads, of people and of bots, with their replies, whether each is
-resolved, and the commit it was written on; `discussion.json` the text of the reviews and the conversation. For each
+resolved, and the commit it was written on. Read all of it, in parts when it is long – never only its start. For each
 one that asks for a change:
 
 1. **What did it ask for**, and what problem did it describe?
@@ -63,6 +63,18 @@ Questions, praise and remarks about style have nothing to check: leave them out.
 
 Only **partly** and **not addressed** become findings: what still goes wrong, with the link to the thread and the words
 that said it was fixed, on the diff line where the problem is now.
+
+**The general remarks.** `discussion.json` holds what was written with a review or below the pull request, one entry each.
+A doubt or a problem told only there ("this may leave … behind when …") belongs to no thread: nobody can resolve it, and
+nobody notices when it is forgotten. Read every entry to its end, and for each remark about the change that no thread
+covers, find out in the code whether it is true. One verdict each: **not a problem** (with why), or one of those above.
+What only repeats or counts the threads, thanks, approves, or talks about the process has nothing to check.
+
+A remark that is true and that nobody answered is **open**: say in `how` what goes wrong and who meets it. It becomes a
+finding only when it was said to be fixed, as for a thread.
+
+Also return `remarks`: `[{ "url": "…", "said": "…", "verdict": "addressed|partly|not addressed|declined|open|not a
+problem|could not check", "how": "…" }]` – empty when there are none.
 
 Also return `threads`: `[{ "url": "…", "asked": "…", "answer": "fixed|declined|none", "verdict":
 "addressed|partly|not addressed|declined|open|could not check", "how": "…" }]` – empty when there are none.
@@ -113,6 +125,6 @@ be written as". Do not look for something to file: most pull requests have littl
   "models"?: "…", "blocking"?: false }]`. `line` is a line of the diff (`"side": "LEFT"` for a removed one,
   `startLine` for a range); `path` and `line` null for a finding not about a specific line. `body`: what is wrong and
   why it matters, in a few sentences.
-- `verdicts` and `threads`, as above.
+- `verdicts`, `threads` and `remarks`, as above.
 - `summary`: what you checked and what you filed, in one or two lines; or why nothing.
 - A pull request whose scope this review does not apply to (see above) is `skipped`, with the reason.

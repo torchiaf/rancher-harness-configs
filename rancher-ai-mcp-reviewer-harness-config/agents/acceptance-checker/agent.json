@@ -20,7 +20,8 @@
       "summary",
       "findings",
       "verdicts",
-      "threads"
+      "threads",
+      "remarks"
     ]
   }
 }

@@ -23,8 +23,20 @@ Write to `<run directory>/review/` (create it):
 R=<run directory>/review; mkdir -p $R; N=<number>; REPO=rancher/rancher-ai-mcp
 gh pr view $N -R $REPO --json number,url,title,body,author,state,isDraft,baseRefName,baseRefOid,headRefName,headRefOid,files,closingIssuesReferences,labels,isCrossRepository > $R/pr.json
 gh pr diff $N -R $REPO > $R/pr.diff
-gh pr view $N -R $REPO --json reviews,comments > $R/discussion.json
 gh pr checks $N -R $REPO --json name,state,link > $R/checks.json || true
+```
+
+**The conversation**: the text people and bots wrote with their reviews and below the pull request, oldest first. A
+remark there belongs to no line, so nobody can resolve it. Without the HTML, which would hide it:
+
+```bash
+{ gh api repos/$REPO/pulls/$N/reviews --paginate; gh api repos/$REPO/issues/$N/comments --paginate; } |
+  jq -s 'add | map(select(.state != "PENDING") | {
+      url: .html_url, author: .user.login, association: .author_association, at: (.submitted_at // .created_at), state,
+      body: ((.body // "") | gsub("<!--.*?-->"; ""; "s")
+        | gsub("</?(picture|source|img|details|summary|strong|em|b|i|br|sub|sup|a|p|div|span|h[1-6]|ul|ol|li|table|thead|tbody|t[rdh])\\b[^>]*>"; "")
+        | gsub("\\s*\n\\s*"; "\n") | gsub("^\\s+|\\s+$"; "")) })
+    | map(select(.body != "")) | sort_by(.at)' > $R/discussion.json
 ```
 
 **The review threads**, with what REST does not tell – whether each is resolved, and its replies together:
@@ -49,9 +61,9 @@ jq --arg t "$T" 'map(.comments |= map(select(.createdAt <= $t)) | select(.commen
   $R/threads.json > $R/t && mv $R/t $R/threads.json
 ```
 
-Replace `files` with `git diff --name-status` of the same range, delete `checks.json`, and drop every review,
-conversation comment and issue comment created after `T` from `discussion.json` and `issue.json` – later ones may
-already discuss the bugs the review has to find.
+Replace `files` with `git diff --name-status` of the same range, delete `checks.json`, and drop every entry of
+`discussion.json` and every issue comment of `issue.json` written after `T` – later ones may already discuss the bugs
+the review has to find.
 
 **The issues.** This repository does not use `Fixes #N`: look for `closingIssuesReferences`, then every issue link in
 the description, often a bare URL on its last line. They are in this repository, `rancher/rancher-ai-agent` or
