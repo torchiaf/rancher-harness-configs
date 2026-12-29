@@ -117,7 +117,9 @@ agent or a chat that is not theirs.
 
 A change that shows in the **UI**: open `<api>` in the browser (the Playwright MCP tools, headless, 1280×800), log in,
 open the assistant from the header and do the same there. The UI extension is the released one: what needs a companion
-change in it is not a failure. Without the extension (the deploy tool says so), skip this and say it.
+change in it is not a failure. It loads only on Rancher Prime: when `curl -sk <api>/rancherversion`
+says `"RancherPrime":"false"`, or the deploy tool could not install it, skip this and the recording, and say it. The
+WebSocket conversations are what the UI receives.
 
 A very rare case, or one that only a hand-made request shows, is not a failure: this code must stay simple.
 

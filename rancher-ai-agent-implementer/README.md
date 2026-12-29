@@ -49,7 +49,8 @@ As the repository's end-to-end CI does, minus the image build (there is no Docke
 chart on the published `head` image, with the changed code mounted over the image's and the dependencies of its
 `uv.lock`. A change of `package/Dockerfile` is therefore not tested. The model is
 [`llm-mock`](https://github.com/rancher-sandbox/rancher-ai-llm-mock), whose answers the Tester decides; with the *Real
-model* settings, a real one too, for changes of prompts and providers. The UI is its released extension.
+model* settings, a real one too, for changes of prompts and providers. The UI is its released extension, which
+loads only on Rancher Prime: on another Rancher the assistant is tested over its WebSocket only, without a recording.
 
 ## Settings
 
