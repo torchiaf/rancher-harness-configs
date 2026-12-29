@@ -27,8 +27,8 @@ with the command and the last lines of its output.
 ```json
 {
   "status": "done",
-  "summary": "Test Rancher ready at https://rancher-test.rancher-harness-reviewer-test.svc (reused)",
-  "api": "https://rancher-test.rancher-harness-reviewer-test.svc",
+  "summary": "Test Rancher ready at https://rancher-test.rancher-dashboard-reviewer-test.svc (reused)",
+  "api": "https://rancher-test.rancher-dashboard-reviewer-test.svc",
   "reused": true
 }
 ```

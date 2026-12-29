@@ -45,7 +45,7 @@
         {
           "key": "SHELL_ADAPTER_HARNESS_URL",
           "label": "Shell Adapter harness URL",
-          "help": "Base URL of the Rancher Shell Adapter harness's API, without /mcp (default http://localhost:4850). In a cluster: its Service, e.g. http://rancher-harness-shell-adapter.rancher-harness.svc.cluster.local."
+          "help": "Base URL of the Rancher Shell Adapter harness's API, without /mcp (default http://localhost:4850). In a cluster: its Service, e.g. http://rancher-harness-shell-adapter.rancher-ai-ui-implementer.svc.cluster.local."
         }
       ]
     }

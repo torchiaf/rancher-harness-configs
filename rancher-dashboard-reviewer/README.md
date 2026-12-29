@@ -46,7 +46,7 @@ mcp/mcp.json                MCP servers: Playwright (headless; the browser sidec
 - **Test Rancher / UI Tester** – `TEST_USERNAME`, `TEST_PASSWORD`: the admin login of the reviewer's own test
   Rancher. In a cluster it runs in a namespace the harness chart creates for it: install with that namespace in
   `rbac.namespaces` and in the agent's `TEST_RANCHER_NAMESPACE` setting, one no other harness release uses (e.g.
-  `rancher-harness-reviewer-test`); locally it is a Docker container. Recording needs a Chrome with remote debugging the Playwright MCP
+  `rancher-dashboard-reviewer-test`); locally it is a Docker container. Recording needs a Chrome with remote debugging the Playwright MCP
   server also uses: the harness chart's browser sidecar in a cluster (`BROWSER_CDP_URL`); locally, start one
   (`google-chrome --headless=new --remote-debugging-port=9222`) and set `BROWSER_CDP_URL=http://127.0.0.1:9222`.
 - **Review Publisher** – `REVIEW_MEDIA_REPO`: a public repository you own (`owner/name`) where the recordings are
@@ -79,8 +79,9 @@ In a cluster, install the harness chart with this repository as its configuratio
 
 ```bash
 node src/cli.ts bundle ../rancher-dashboard-reviewer --out ~/reviewer.values.json
-helm upgrade --install rancher-harness-reviewer ./chart/rancher-harness -n rancher-harness-reviewer --create-namespace -f ~/reviewer.values.json \
-  --set "rbac.namespaces={rancher-harness-reviewer-test}" --set settings.env.TEST_RANCHER_NAMESPACE=rancher-harness-reviewer-test
+helm upgrade --install rancher-dashboard-reviewer ./chart/rancher-harness -n rancher-dashboard-reviewer --create-namespace -f ~/reviewer.values.json \
+  --set fullnameOverride=rancher-dashboard-reviewer \
+  --set "rbac.namespaces={rancher-dashboard-reviewer-test}" --set settings.env.TEST_RANCHER_NAMESPACE=rancher-dashboard-reviewer-test
 ```
 
 It is standalone: its own namespace, its own test Rancher (in a namespace no other harness release uses) and its own settings.

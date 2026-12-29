@@ -45,11 +45,11 @@ In a cluster, install the harness chart with this repository as its configuratio
 
 ```bash
 node src/cli.ts bundle ../rancher-shell-adapter --out ~/shell-adapter.values.json
-helm upgrade --install rancher-harness-shell-adapter ./chart/rancher-harness -n rancher-harness \
+helm upgrade --install rancher-harness-shell-adapter ./chart/rancher-harness -n rancher-ai-ui-implementer \
   -f ~/shell-adapter.values.json
 ```
 
 The release name contains `rancher-harness`, so its Service is `rancher-harness-shell-adapter`.
 
-and set `SHELL_ADAPTER_HARNESS_URL=http://rancher-harness-shell-adapter.rancher-harness.svc.cluster.local` in the
+and set `SHELL_ADAPTER_HARNESS_URL=http://rancher-harness-shell-adapter.rancher-ai-ui-implementer.svc.cluster.local` in the
 Rancher AI UI harness (`--set settings.env.SHELL_ADAPTER_HARNESS_URL=…`).

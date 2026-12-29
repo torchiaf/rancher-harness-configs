@@ -76,7 +76,7 @@ orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent
 | `TEST_RANCHER_NAMESPACE` | Rancher | Optional, in a cluster: the namespace the test Rancher runs in, one of the chart's `rbac.namespaces` (default `rancher-harness-test`). |
 | `DEPLOY_RANCHER_URL`, `DEPLOY_KUBECONFIG`, `DEPLOY_KUBE_SERVER`, `DEPLOY_NAMESPACE` | Deployer | The Rancher whose **local** cluster runs the preview, e.g. `https://127.0.0.1.sslip.io`; that cluster's kubeconfig (Rancher → Download KubeConfig); in a cluster, where `127.0.0.1.sslip.io` is the pod itself, its server as seen from the pod, e.g. `https://rancher.cattle-system.svc/k8s/clusters/local`; the previews' namespace (default `rancher-harness-preview`). Turn the Deployer on with `DEPLOYER_ENABLED=true` or per run. |
 | `GITHUB_TOKEN` | `github` MCP server: Issue Analyst, Implementer | Not needed with Copilot runs, which have their own GitHub access. |
-| `SHELL_ADAPTER_HARNESS_URL` | `rancher-shell-adapter-harness` MCP server: Shell Proposer | The Shell Adapter harness's base URL, without `/mcp`. Default `http://localhost:4850` (see its README to run it there); in a cluster its Service, e.g. `http://rancher-harness-shell-adapter.rancher-harness.svc.cluster.local`. |
+| `SHELL_ADAPTER_HARNESS_URL` | `rancher-shell-adapter-harness` MCP server: Shell Proposer | The Shell Adapter harness's base URL, without `/mcp`. Default `http://localhost:4850` (see its README to run it there); in a cluster its Service, e.g. `http://rancher-harness-shell-adapter.rancher-ai-ui-implementer.svc.cluster.local`. |
 | `PUSH_REPO` | Publisher | Required: your fork of `rancher/rancher-ai-ui`, where the branch is pushed – `owner/repo` or its GitHub URL (`https://github.com/owner/repo`). |
 | `PUSH_TOKEN` | Publisher | Optional: a token with "Contents: write" on the fork that can open pull requests on `rancher/rancher-ai-ui` (a classic token with `public_repo`); empty = the existing `gh` login. |
 
@@ -99,14 +99,16 @@ From the command line: `node src/cli.ts run --issue <url> --input designLinks=<f
 Install the harness chart with this repository as its configuration and your settings file:
 
 ```bash
-helm install harness oci://ghcr.io/torchiaf/charts/rancher-harness --version <x.y.z> -n rancher-harness --create-namespace \
+helm install rancher-ai-ui-implementer oci://ghcr.io/torchiaf/charts/rancher-harness --version <x.y.z> \
+  -n rancher-ai-ui-implementer --create-namespace --set fullnameOverride=rancher-ai-ui-implementer \
   --set config.git.url=https://github.com/torchiaf/rancher-harness-configs --set config.git.path=rancher-ai-ui-implementer \
-  --set "rbac.namespaces={rancher-harness-test}" \
+  --set "rbac.namespaces={rancher-ai-ui-implementer-test}" \
+  --set settings.env.TEST_RANCHER_NAMESPACE=rancher-ai-ui-implementer-test \
   --set-file settingsFile=<rancher-harness>/harness.settings.json
 ```
 
 - Open the dashboard through Rancher (the install notes print the URL):
-  `https://<rancher>/k8s/clusters/<cluster-id>/api/v1/namespaces/rancher-harness/services/http:harness-rancher-harness:80/proxy/`.
+  `https://<rancher>/k8s/clusters/<cluster-id>/api/v1/namespaces/rancher-ai-ui-implementer/services/http:rancher-ai-ui-implementer:80/proxy/`.
 - The chart clones this repository on every install and upgrade (`config.git.ref` picks a branch or tag): after
   changing it, run `helm upgrade … --reuse-values --force-conflicts` (Helm 4) and the harness restarts with the new pipeline once no run is
   executing.

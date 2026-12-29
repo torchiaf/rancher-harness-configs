@@ -12,7 +12,7 @@
       "key": "UI_IMPLEMENTER_URL",
       "label": "AI UI implementer harness",
       "required": true,
-      "help": "Base URL of the harness that runs the rancher-ai-ui-implementer configuration, without /api or /mcp. In a cluster its Service, e.g. http://rancher-harness.rancher-harness.svc.cluster.local. That harness needs its own fork and token (PUSH_REPO, PUSH_TOKEN)."
+      "help": "Base URL of the harness that runs the rancher-ai-ui-implementer configuration, without /api or /mcp. In a cluster its Service, e.g. http://rancher-ai-ui-implementer.rancher-ai-ui-implementer.svc.cluster.local. That harness needs its own fork and token (PUSH_REPO, PUSH_TOKEN)."
     }
   ],
   "mcp": [],
