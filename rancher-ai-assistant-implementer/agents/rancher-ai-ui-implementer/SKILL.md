@@ -28,8 +28,9 @@ What to do is in the upstream artifacts: `sides.ui`, with its `action` and `brie
    ```
 
    With `designLinks` in the brief, add `--input designLinks=<url>` for each; without any, add `--off design`. With a
-   developer prompt in this run, add `--note "<it>"`. When you can ask the user questions, add `--questions`. It is safe to
-   repeat, and goes on from an earlier run by itself.
+   developer prompt in this run, add `--note "<it>"`; what the user wrote to you in the chat of this run goes there too.
+   When this prompt says that the agents of the run you start may ask questions, add `--questions`. It is safe to repeat,
+   and goes on from an earlier run by itself.
 2. Follow it, in the foreground, with the longest timeout your shell tool allows:
 
    ```bash
@@ -38,9 +39,26 @@ What to do is in the upstream artifacts: `sides.ui`, with its `action` and `brie
 
    It returns after 9 minutes at most (`--for <seconds>` for less). Exit code 3 means it is still running: call it again,
    for as long as it takes – a run takes one to three hours. Do nothing else meanwhile.
-3. Exit code 4: an agent of that run asks something. When the contract or the brief answers it: `node <harness-run.ts> answer --url
-   "$UI_IMPLEMENTER_URL" --state STATE --question <id> --text "…"`. Otherwise ask the user the same question and pass
-   their answer on. Nobody can tell: `--dismiss` instead of `--text`, and that agent decides.
+3. Exit code 4: an agent of that run asks something, and waits. Take the answer from the first that has it:
+
+   - **the contract, the brief and the criteria**;
+   - **the other side**, when it is about what that one sends, expects or does. It is being written right now, by a run that
+     you can ask without disturbing it. It sees only your question: make it complete, with the sentence of the contract it
+     is about.
+
+     ```bash
+     node <harness-run.ts> ask --state <run directory>/subruns/agent.json --text "…"
+     ```
+
+     Exit code 3: run the command it prints. 5: it cannot tell;
+   - **the user**, only when this prompt says that you can ask them.
+
+   Pass it on, and go back to 2: `node <harness-run.ts> answer --url "$UI_IMPLEMENTER_URL" --state STATE --question <id> --text
+   "…"`. When none of them has it: `--dismiss` instead of `--text`, and that agent decides.
+
+   **An answer explains the contract, it never changes it.** The contract is wrong, or both sides would have to do something
+   it does not say: answer that this cannot be settled now, and to report `blocked` with the sentence that is wrong or
+   missing. It is corrected for both before the next round; an agreement between two agents would be known to nobody else.
 
 ## Report
 
@@ -68,6 +86,7 @@ or the harness itself.
   "change": { "summary": "…", "changedFiles": ["…"], "testsAdded": ["…"], "e2eSpecs": ["…"], "notes": ["…"] },
   "checks": {},
   "failures": [],
+  "questions": [{ "asked": "…", "answer": "…", "from": "contract|other side|user|left to it" }],
   "proposedPullRequest": { "title": "…", "body": "…" },
   "media": []
 }

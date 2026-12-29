@@ -51,6 +51,9 @@ the `rancher-shell-adapter-harness` MCP server.
      type or hook and where the shell renders it), in a few sentences;
    - `reference`: the reference implementation, e.g. the URL of a file of the change on its branch;
    - `issue`: the original issue URL.
+   Record each one as soon as it is started, so that this run's card opens it and cancelling this run cancels it too: write
+   `{ "url": "<base URL>", "id": "<run id>" }` to `<run directory>/subruns/propose.json`, for the next ones `propose-2.json`
+   and `propose-3.json`. The base URL is `$SHELL_ADAPTER_HARNESS_URL`, or `http://localhost:4850` when that is empty.
    Start every run first, then follow them.
 2. Follow each run: call `waitForRun` with its id, then again with `since` set to the previous answer's `cursor`, until
    `status` is `passed`, `failed` or `cancelled`. Then call `getRunResult` once and take the pull request URL from its

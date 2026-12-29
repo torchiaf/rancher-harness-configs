@@ -38,6 +38,10 @@ When only one side is needed, the other one is skipped – and the harness of th
   designs and the components of the UI – still run there.
 - **The contract comes before the code.** Both sides get the same file, byte for byte, and build their tests on its examples. Neither
   can change it: one that cannot follow it stops and says why, and the Coordinator writes the next version.
+- **They can ask each other**, when the run's Interrupt Mode is *Agents* or *All* (it is *Off* by default). A question of one side is
+  answered from the contract, else by the run of the other side, which goes on with its work meanwhile; with *All*, else by you. An
+  answer explains the contract and never changes it: that is for the Coordinator, before the next round. Each question to the other
+  side starts one more agent there.
 - **They share nothing else.** Two repositories, two harnesses, each with its own checkout and its own test Rancher: there is no file
   or environment the two could overwrite for each other.
 - **This one works inside no repository** (no `checkout`): the Tester clones the changed ones, each in a folder of its own, in
@@ -72,7 +76,7 @@ Then **New run**, with the main issue and, if it has one, its ticket in the othe
 whole run of its own. The dashboards of the two harnesses show theirs as they go.
 
 - **Install or update the three together**: before it starts a run on one of the other two, this one checks the name of the
-  configuration that runs there.
+  configuration that runs there. To let them ask each other, all three must be later than 2.0.1.
 - **Resources**: up to three test Ranchers (about 3 GB of memory each) on top of the three harnesses. The node must allow enough inotify
   instances: `sysctl -w fs.inotify.max_user_instances=512`.
 - **Cancelling a run here cancels the two it started** (harness 1.4.1 or later). When it fails because of one side, the other one goes

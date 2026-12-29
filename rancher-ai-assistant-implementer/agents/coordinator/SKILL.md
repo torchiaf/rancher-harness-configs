@@ -78,6 +78,8 @@ directory>/subruns/`. For each failure decide, from the contract:
   sentence of the contract, and where in its code. The contract stays.
 - **The contract is wrong, or says nothing**: write its next version, and give each side what changes for it. Prefer the
   change that touches one side only.
+- **A side had to ask** (`questions` in its result): the contract was not clear there. Write the answer into it, whoever
+  gave it.
 - **The run of one side failed**: read why. A contract or a brief it could not follow: correct it. A failure of its own
   that another attempt could solve: `fixes`, with what it was missing. Something only a person can solve – a missing
   setting, a harness that is not reachable, a push that was refused: `blocked`, with what to do.

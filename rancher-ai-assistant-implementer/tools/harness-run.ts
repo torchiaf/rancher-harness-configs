@@ -4,6 +4,7 @@
  *   harness-run.ts start   --url <harness> --state <file> --key <key> --brief <file> --contract <file> [options]
  *   harness-run.ts wait    --url <harness> --state <file> [--for <seconds>]
  *   harness-run.ts answer  --url <harness> --state <file> --question <id> (--text <answer> | --dismiss)
+ *   harness-run.ts ask     --state <file of the other side> (--text <question> | --message <id>) [--for <seconds>]
  *   harness-run.ts result  --state <file>
  *   harness-run.ts cancel  --url <harness> --state <file>
  *
@@ -21,10 +22,13 @@
  *   --input <key=value>  another run input (repeat it for lists)
  *   --off <step>         a step to turn off (repeat it); one that harness does not have is ignored
  *   --expect <name>      fail when the harness at --url runs another configuration
- *   --questions          its agents may ask questions: `wait` returns them, `answer` answers
+ *   --questions          its agents may ask questions: `wait` returns them, `answer` answers. They never reach the user
  *
  * `wait` prints each step that finishes. Exit code: 0 the run ended (its result is printed), 3 still running (call it
  * again), 4 an agent of the run waits for an answer, 1 an error.
+ *
+ * `ask` asks the run of the other side, which goes on with its work: another agent replies, from its code, logs and results.
+ * Exit code: 0 the reply is printed, 3 it is still being written (the command to go on is printed), 5 there is none.
  */
 import { createHash } from 'node:crypto';
 import fs from 'node:fs';
@@ -48,6 +52,13 @@ analysed and that step is turned off: wherever you look for the issue brief in t
 The other side is being written at the same time, from the same contract. **The contract is fixed**: do exactly what it says,
 and use its examples in your tests. If it cannot work, do not change it and do not work around it: report \`blocked\`, quote
 the sentence and say why. The same when you need something from the other side that it does not say.`;
+/** Told to a run whose agents may ask. Not part of its work order: it says how to work, not on what. */
+const ASKING = `\n\nYou can ask. When the contract does not say something you need, or you are not sure what it means, ask before you
+report \`blocked\`. An answer explains the contract and never changes it: when it has to change, you are told to report \`blocked\`.`;
+/** What the run of the other side is told with a question. */
+const QUESTION = `A question from those who write the other side of this change, at the same time as this run. Answer from the contract, and
+from the code as this run has it now, in a few sentences: exact names, values and order. Say what is not written yet. The
+contract is fixed: if the true answer is not what it says, or if it does not say, tell them so.\n\n`;
 const { values, positionals: [command] } = parseArgs({
   allowPositionals: true,
   options:          {
@@ -64,6 +75,7 @@ const { values, positionals: [command] } = parseArgs({
     for:       { type: 'string', default: '540' },
     question:  { type: 'string' },
     text:      { type: 'string' },
+    message:   { type: 'string' },
     dismiss:   { type: 'boolean', default: false }
   }
 });
@@ -104,7 +116,8 @@ function last(state: State): Run {
 
 /** A call to the harness, tried again when it does not answer. */
 async function call<T>(method: string, route: string, body?: Json, headers: Record<string, string> = {}): Promise<T> {
-  const url = `${ required('url').replace(/\/+$/, '') }/api/v1${ route }`;
+  const base = command === 'ask' ? read().url! : required('url');
+  const url = `${ base.replace(/\/+$/, '') }/api/v1${ route }`;
 
   for (const start = Date.now(); ;) {
     let res: Response;
@@ -122,7 +135,7 @@ async function call<T>(method: string, route: string, body?: Json, headers: Reco
         const text = await res.text();
 
         if (!res.ok) {
-          throw Object.assign(new Error(`${ method } ${ url }: HTTP ${ res.status } ${ text.slice(0, 500) }`), { final: true });
+          throw Object.assign(new Error(`${ method } ${ url }: HTTP ${ res.status } ${ text.slice(0, 500) }`), { final: true, status: res.status });
         }
 
         return (text ? JSON.parse(text) : {}) as T;
@@ -130,7 +143,7 @@ async function call<T>(method: string, route: string, body?: Json, headers: Reco
       throw new Error(`HTTP ${ res.status }`);
     } catch (e) {
       if ((e as { final?: boolean }).final || Date.now() - start > (command === 'start' ? RETRY_MS.start : RETRY_MS.other)) {
-        throw (e as { final?: boolean }).final ? e : new Error(`the harness at ${ required('url') } does not answer: ${ (e as Error).message }`);
+        throw (e as { final?: boolean }).final ? e : new Error(`the harness at ${ base } does not answer: ${ (e as Error).message }`);
       }
       await new Promise((r) => setTimeout(r, 5000));
     }
@@ -190,6 +203,9 @@ async function start(): Promise<void> {
     fs.readFileSync(required('contract'), 'utf8').trim()
   ].join('\n\n');
   const order = createHash('sha256').update(brief).digest('hex');
+  const asking = values.questions ? ASKING : '';
+  // Older harnesses only know true and false.
+  const interruptMode = values.questions ? 'agents' : false;
   const previous = state.runs.at(-1);
   const before = previous && await call<Result>('GET', `/runs/${ previous.id }/result`);
 
@@ -214,8 +230,8 @@ async function start(): Promise<void> {
   if (before && !pushed && wrote) {
     await call('POST', `/runs/${ previous.id }/rerun`, {
       step:          'implement',
-      prompt:        `${ brief }\n\nThis replaces the "Issue brief" run input. Your earlier work is on the branch: go on from it.`,
-      interruptMode: values.questions
+      prompt:        `${ brief }\n\nThis replaces the "Issue brief" run input. Your earlier work is on the branch: go on from it.${ asking }`,
+      interruptMode
     });
     state.runs.push({
       key,
@@ -243,16 +259,16 @@ async function start(): Promise<void> {
   const { id } = await call<{ id: string }>('POST', '/runs', {
     inputs: {
       ...inputs,
-      brief: pushed ? `${ brief }\n\n## The branch to continue\n\nThis change was started: continue its branch, on top of what is there. It is the \`existingPullRequest\` of the brief:\n\n\`\`\`json\n${ JSON.stringify({
+      brief: (pushed ? `${ brief }\n\n## The branch to continue\n\nThis change was started: continue its branch, on top of what is there. It is the \`existingPullRequest\` of the brief:\n\n\`\`\`json\n${ JSON.stringify({
         number:     pushed.pullRequest?.number ?? null,
         url:        pushed.pullRequest?.url ?? null,
         headRepo:   pushed.pushedTo,
         headBranch: pushed.branch,
         headSha:    pushed.commit
-      }, null, 2) }\n\`\`\`` : brief
+      }, null, 2) }\n\`\`\`` : brief) + asking
     },
     enabled:       Object.fromEntries(values.off.filter((s) => config.steps.some((c) => c.id === s)).map((s) => [s, false])),
-    interruptMode: values.questions
+    interruptMode
   }, { 'idempotency-key': createHash('sha256').update(`${ path.resolve(required('state')) } ${ key } ${ order }`).digest('hex') });
 
   state.runs.push({
@@ -302,10 +318,56 @@ async function wait(): Promise<void> {
   console.log(JSON.stringify(digest(run), null, 2));
 }
 
+const NO_REPLY = 5;
+
+async function ask(): Promise<void> {
+  const deadline = Date.now() + Number(values.for) * 1000;
+  const none = (why: string): never => {
+    console.log(`no reply: ${ why }`);
+    process.exit(NO_REPLY);
+  };
+  const run = read().runs.at(-1);
+
+  if (!run) {
+    return none('the other side has not started its run');
+  }
+  let id = values.message;
+
+  if (!id) {
+    if (!values.text?.trim()) {
+      throw new Error('--text is required');
+    }
+    try {
+      ({ id } = await call<{ id: string }>('POST', `/runs/${ run.id }/chat`, { text: QUESTION + values.text.trim() }));
+    } catch (e) {
+      if ((e as { status?: number }).status !== 409) {
+        throw e;
+      }
+
+      return none((e as Error).message);
+    }
+  }
+  for (;;) {
+    const reply = await Promise.race([
+      call<{ status: string; text?: string; error?: string }>('GET', `/runs/${ run.id }/chat/${ encodeURIComponent(id) }/reply`),
+      new Promise<null>((r) => setTimeout(() => r(null), Math.max(0, deadline - Date.now())))
+    ]);
+
+    if (reply && reply.status !== 'pending') {
+      return reply.status === 'done' ? console.log(reply.text) : none(reply.error || reply.status);
+    }
+    if (!reply || Date.now() >= deadline) {
+      console.log(`the reply is still being written: ask --state ${ required('state') } --message ${ id }`);
+      process.exit(3);
+    }
+  }
+}
+
 async function main(): Promise<void> {
   switch (command) {
     case 'start': return start();
     case 'wait': return wait();
+    case 'ask': return ask();
     case 'result': {
       const run = last(read());
 
@@ -322,7 +384,7 @@ async function main(): Promise<void> {
       await call('POST', `/runs/${ last(read()).id }/cancel`, {});
 
       return console.log('cancelled: call wait to see it end');
-    default: throw new Error('usage: harness-run.ts start|wait|answer|result|cancel … (see the top of the file)');
+    default: throw new Error('usage: harness-run.ts start|wait|answer|ask|result|cancel … (see the top of the file)');
   }
 }
 
