@@ -1,4 +1,4 @@
-# rancher-ai-mcp-reviewer-harness-config
+# rancher-ai-mcp-reviewer
 
 An AI pipeline that reviews pull requests of [`rancher/rancher-ai-mcp`](https://github.com/rancher/rancher-ai-mcp), the MCP
 server whose tools Rancher's AI assistant uses to read and change clusters. Each question a reviewer asks – is it correct,
@@ -98,20 +98,20 @@ compiles the tests once, so that the reviewers do not all do it.
 ```bash
 git clone https://github.com/rancher/rancher-ai-mcp ../rancher-ai-mcp-review
 cd ../rancher-harness
-RANCHER_HARNESS_CONFIG=../rancher-ai-mcp-reviewer-harness-config/harness.config.json \
+RANCHER_HARNESS_CONFIG=../rancher-ai-mcp-reviewer/harness.config.json \
 RANCHER_HARNESS_SETTINGS=$PWD/harness.settings.ai-mcp-reviewer.json \
 RANCHER_HARNESS_RUNS=$PWD/.runs-ai-mcp-reviewer \
   node src/cli.ts dashboard --port 4853
 ```
 
 or a run from the command line:
-`node src/cli.ts run --config ../rancher-ai-mcp-reviewer-harness-config/harness.config.json --issue https://github.com/rancher/rancher-ai-mcp/pull/<N>`.
+`node src/cli.ts run --config ../rancher-ai-mcp-reviewer/harness.config.json --issue https://github.com/rancher/rancher-ai-mcp/pull/<N>`.
 Add `--disable rancher tester` to review the code only, without a test Rancher.
 
 In a cluster, install the harness chart with this repository as its configuration:
 
 ```bash
-node src/cli.ts bundle ../rancher-ai-mcp-reviewer-harness-config --out ~/ai-mcp-reviewer.values.json
+node src/cli.ts bundle ../rancher-ai-mcp-reviewer --out ~/ai-mcp-reviewer.values.json
 helm upgrade --install rancher-harness-ai-mcp-reviewer ./chart/rancher-harness -n rancher-harness-ai-mcp-reviewer --create-namespace -f ~/ai-mcp-reviewer.values.json \
   --set "rbac.namespaces={rancher-harness-ai-mcp-reviewer-test}" --set settings.env.TEST_RANCHER_NAMESPACE=rancher-harness-ai-mcp-reviewer-test
 ```
@@ -121,6 +121,6 @@ It is standalone: its own namespace, its own test Rancher (in a namespace no oth
 ## Credits
 
 The structure and the review method come from
-[rancher-ai-agent-reviewer-harness-config](../rancher-ai-agent-reviewer-harness-config) and
-[rancher-dashboard-reviewer-harness-config](../rancher-dashboard-reviewer-harness-config), which credits the
+[rancher-ai-agent-reviewer](../rancher-ai-agent-reviewer) and
+[rancher-dashboard-reviewer](../rancher-dashboard-reviewer), which credits the
 rancher/dashboard skills of [Workbench](https://github.com/marcelofukumoto/workbench) ([`codyrancher/ai-skills`](https://github.com/codyrancher/ai-skills)).

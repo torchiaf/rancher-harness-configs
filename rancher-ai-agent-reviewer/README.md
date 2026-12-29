@@ -1,4 +1,4 @@
-# rancher-ai-agent-reviewer-harness-config
+# rancher-ai-agent-reviewer
 
 An AI pipeline that reviews pull requests of [`rancher/rancher-ai-agent`](https://github.com/rancher/rancher-ai-agent)
 (Rancher's AI assistant). Each question a reviewer asks – is it correct, does it do what was asked, could it be
@@ -100,20 +100,20 @@ Python 3.14 and the dependencies.
 git clone https://github.com/rancher/rancher-ai-agent ../rancher-ai-agent-review
 (cd ../rancher-ai-agent-review && uv sync --locked --all-groups --python 3.14)
 cd ../rancher-harness
-RANCHER_HARNESS_CONFIG=../rancher-ai-agent-reviewer-harness-config/harness.config.json \
+RANCHER_HARNESS_CONFIG=../rancher-ai-agent-reviewer/harness.config.json \
 RANCHER_HARNESS_SETTINGS=$PWD/harness.settings.ai-agent-reviewer.json \
 RANCHER_HARNESS_RUNS=$PWD/.runs-ai-agent-reviewer \
   node src/cli.ts dashboard --port 4852
 ```
 
 or a run from the command line:
-`node src/cli.ts run --config ../rancher-ai-agent-reviewer-harness-config/harness.config.json --input issue=https://github.com/rancher/rancher-ai-agent/pull/<N>`.
+`node src/cli.ts run --config ../rancher-ai-agent-reviewer/harness.config.json --input issue=https://github.com/rancher/rancher-ai-agent/pull/<N>`.
 Add `--disable rancher tester` to review the code only, without a test Rancher.
 
 In a cluster, install the harness chart with this repository as its configuration:
 
 ```bash
-node src/cli.ts bundle ../rancher-ai-agent-reviewer-harness-config --out ~/ai-agent-reviewer.values.json
+node src/cli.ts bundle ../rancher-ai-agent-reviewer --out ~/ai-agent-reviewer.values.json
 helm upgrade --install rancher-harness-ai-agent-reviewer ./chart/rancher-harness -n rancher-harness-ai-agent-reviewer --create-namespace -f ~/ai-agent-reviewer.values.json \
   --set "rbac.namespaces={rancher-harness-ai-agent-reviewer-test}" --set settings.env.TEST_RANCHER_NAMESPACE=rancher-harness-ai-agent-reviewer-test
 ```
@@ -123,5 +123,5 @@ It is standalone: its own namespace, its own test Rancher (in a namespace no oth
 ## Credits
 
 The structure and the review method come from
-[rancher-dashboard-reviewer-harness-config](../rancher-dashboard-reviewer-harness-config), which credits the
+[rancher-dashboard-reviewer](../rancher-dashboard-reviewer), which credits the
 rancher/dashboard skills of [Workbench](https://github.com/marcelofukumoto/workbench) ([`codyrancher/ai-skills`](https://github.com/codyrancher/ai-skills)).

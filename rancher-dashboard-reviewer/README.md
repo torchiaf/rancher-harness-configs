@@ -1,4 +1,4 @@
-# rancher-dashboard-reviewer-harness-config
+# rancher-dashboard-reviewer
 
 An AI pipeline that reviews pull requests of [`rancher/dashboard`](https://github.com/rancher/dashboard). Each question a
 reviewer asks – is it correct, does it do what the issue asks, could it be simpler, what else does it break, does it
@@ -66,19 +66,19 @@ every comment, with its file and line.
 
 ```bash
 cd rancher-harness
-RANCHER_HARNESS_CONFIG=../rancher-dashboard-reviewer-harness-config/harness.config.json \
+RANCHER_HARNESS_CONFIG=../rancher-dashboard-reviewer/harness.config.json \
 RANCHER_HARNESS_SETTINGS=$PWD/harness.settings.reviewer.json \
 RANCHER_HARNESS_RUNS=$PWD/.runs-reviewer \
   node src/cli.ts dashboard --port 4851
 ```
 
 or a run from the command line:
-`node src/cli.ts run --config ../rancher-dashboard-reviewer-harness-config/harness.config.json --input issue=https://github.com/rancher/dashboard/pull/<N>`.
+`node src/cli.ts run --config ../rancher-dashboard-reviewer/harness.config.json --input issue=https://github.com/rancher/dashboard/pull/<N>`.
 
 In a cluster, install the harness chart with this repository as its configuration:
 
 ```bash
-node src/cli.ts bundle ../rancher-dashboard-reviewer-harness-config --out ~/reviewer.values.json
+node src/cli.ts bundle ../rancher-dashboard-reviewer --out ~/reviewer.values.json
 helm upgrade --install rancher-harness-reviewer ./chart/rancher-harness -n rancher-harness-reviewer --create-namespace -f ~/reviewer.values.json \
   --set "rbac.namespaces={rancher-harness-reviewer-test}" --set settings.env.TEST_RANCHER_NAMESPACE=rancher-harness-reviewer-test
 ```

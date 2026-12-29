@@ -1,4 +1,4 @@
-# rancher-shell-adapter-harness-config
+# rancher-shell-adapter
 
 An AI pipeline that adapts the Rancher shell ([`rancher/dashboard`](https://github.com/rancher/dashboard)) to the needs
 of Rancher extensions such as [`rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui): it implements a shell need –
@@ -7,7 +7,7 @@ would open and changes and pushes nothing.
 
 It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-harness), which runs it. It is called
 by another harness: the Shell Proposer of
-[rancher-ai-ui-harness-config](../rancher-ai-ui-harness-config) starts one run per shell
+[rancher-ai-ui-implementer](../rancher-ai-ui-implementer) starts one run per shell
 need it finds, through this harness's MCP endpoint.
 
 ## Pipeline
@@ -32,7 +32,7 @@ Locally, next to the Rancher AI UI harness (port 4848), with its own port, setti
 
 ```bash
 cd rancher-harness
-RANCHER_HARNESS_CONFIG=../rancher-shell-adapter-harness-config/harness.config.json \
+RANCHER_HARNESS_CONFIG=../rancher-shell-adapter/harness.config.json \
 RANCHER_HARNESS_SETTINGS=$PWD/harness.settings.shell-adapter.json \
 RANCHER_HARNESS_RUNS=$PWD/.runs-shell-adapter \
   node src/cli.ts dashboard --port 4850
@@ -44,7 +44,7 @@ harness.
 In a cluster, install the harness chart with this repository as its configuration, next to the Rancher AI UI harness:
 
 ```bash
-node src/cli.ts bundle ../rancher-shell-adapter-harness-config --out ~/shell-adapter.values.json
+node src/cli.ts bundle ../rancher-shell-adapter --out ~/shell-adapter.values.json
 helm upgrade --install rancher-harness-shell-adapter ./chart/rancher-harness -n rancher-harness \
   -f ~/shell-adapter.values.json
 ```

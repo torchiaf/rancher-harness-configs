@@ -8,11 +8,11 @@ folder here is one, complete and independent of the others.
 
 | Configuration | What its pipeline does |
 |---|---|
-| [rancher-ai-ui](./rancher-ai-ui-harness-config) | **Implements issues** of [`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui): reads the issue and its designs, writes the change and its tests, tests it until it passes, opens a draft pull request |
-| [rancher-dashboard-reviewer](./rancher-dashboard-reviewer-harness-config) | **Reviews pull requests** of [`rancher/dashboard`](https://github.com/rancher/dashboard), and tries them in a browser |
-| [rancher-ai-agent-reviewer](./rancher-ai-agent-reviewer-harness-config) | **Reviews pull requests** of [`rancher/rancher-ai-agent`](https://github.com/rancher/rancher-ai-agent), and talks to the assistant they change |
-| [rancher-ai-mcp-reviewer](./rancher-ai-mcp-reviewer-harness-config) | **Reviews pull requests** of [`rancher/rancher-ai-mcp`](https://github.com/rancher/rancher-ai-mcp), and calls the tools they change on a real Rancher |
-| [rancher-shell-adapter](./rancher-shell-adapter-harness-config) | Adapts the Rancher shell to what an extension needs. **A mock for now**: it reports the pull request it would open |
+| [rancher-ai-ui-implementer](./rancher-ai-ui-implementer) | **Implements issues** of [`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui): reads the issue and its designs, writes the change and its tests, tests it until it passes, opens a draft pull request |
+| [rancher-dashboard-reviewer](./rancher-dashboard-reviewer) | **Reviews pull requests** of [`rancher/dashboard`](https://github.com/rancher/dashboard), and tries them in a browser |
+| [rancher-ai-agent-reviewer](./rancher-ai-agent-reviewer) | **Reviews pull requests** of [`rancher/rancher-ai-agent`](https://github.com/rancher/rancher-ai-agent), and talks to the assistant they change |
+| [rancher-ai-mcp-reviewer](./rancher-ai-mcp-reviewer) | **Reviews pull requests** of [`rancher/rancher-ai-mcp`](https://github.com/rancher/rancher-ai-mcp), and calls the tools they change on a real Rancher |
+| [rancher-shell-adapter](./rancher-shell-adapter) | Adapts the Rancher shell to what an extension needs. **A mock for now**: it reports the pull request it would open |
 
 The README of each one has its pipeline, its settings and the credentials it needs. The reviewers never submit a review:
 they can file it on GitHub as pending, for you to read and submit.
