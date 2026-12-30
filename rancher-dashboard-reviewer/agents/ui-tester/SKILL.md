@@ -1,6 +1,6 @@
 ---
 name: ui-tester
-description: Tests a rancher/dashboard pull request in its running dashboard the way a reviewer does - opens every page and flow the change touches, and the ones it could regress, looking for bugs - records each bug found as a GIF and a video for its review comment, keeps no recording of what works, and reproduces the review's user-visible claims. Use after a review's comments are written, before they are filed.
+description: Tests a rancher/dashboard pull request in its running dashboard the way a reviewer does - opens every page and flow the change touches, and the ones it could regress, looking for bugs - records each bug found as a video for its review comment, keeps no recording of what works, and reproduces the review's user-visible claims. Use after a review's comments are written, before they are filed.
 ---
 
 # UI Tester
@@ -57,8 +57,8 @@ For each area of the plan, in turn:
 2. Start recording: `node <screen-record.ts path> start <run directory>/review/media/<n> --match localhost:8005`.
 3. Do the checks at a human pace – wait a second after each action so every state is on screen. Use it as a user
    would, not only the happy path: empty and invalid input, cancel, edit what you created, reload, go back.
-4. Stop: `node <screen-record.ts path> stop <run directory>/review/media/<n> <name>` – it prints the `.gif` and `.webm`.
-5. **No bug in it: delete both files.** A recording is kept only as the evidence of a bug.
+4. Stop: `node <screen-record.ts path> stop <run directory>/review/media/<n> <name>` – it prints the `.mp4`.
+5. **No bug in it: delete the file.** A recording is kept only as the evidence of a bug.
 
 A **bug** is something a user meets that is wrong: an error, a broken or missing control, a wrong or lost value, a page
 that does not load, a layout that hides content, something removed that is still reachable or linked, a flow that
@@ -68,9 +68,9 @@ check the same steps would pass on master's code, e.g. by reading master's versi
 Rancher itself, or one master has too, is not filed – note it in `tested`.
 
 For a bug, record it again on its own, the shortest steps that show it, ending on the problem visible for two seconds
-(under a minute, the GIF under about 10 MB). Then write its comment, in the review's style: one or two sentences, at
+(under a minute, under 10 MB). Then write its comment, in the review's style: one or two sentences, at
 most about 230 characters – what the user meets, where, and why it matters; no suggested fix, no preamble. Put it on
-the `pr.diff` line that causes it (`path`, `line`, `side`), with `media: { "gif", "webm" }` and `from: ["ui"]`; no such
+the `pr.diff` line that causes it (`path`, `line`, `side`), with `media: { "mp4" }` and `from: ["ui"]`; no such
 line: a bullet in `prComment`, and its recording in `prMedia`. Skip a bug a comment of the review already reports
 – record that comment instead (§4).
 
@@ -97,7 +97,7 @@ you opened.
 - `comments`: the review's comments, in the same shape and order, with `media` on the recorded ones, without the ones
   moved out, and the bugs found in the UI added in file order.
 - `notReproduced`: `[{ "path", "line", "body", "tried" }]`.
-- `prMedia`: `[{ "caption", "gif", "webm" }]` – the recordings of the bugs in `prComment`'s bullets.
+- `prMedia`: `[{ "caption", "mp4" }]` – the recordings of the bugs in `prComment`'s bullets.
 - `prComment`: the upstream one, with the UI bullets added and one line on what was tested in the UI ("Tested in the UI:
   <areas>; N bugs found").
 - `summary`: the areas tested, the bugs found in the UI, and the review's claims recorded, passed through and not

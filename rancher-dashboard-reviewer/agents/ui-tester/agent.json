@@ -3,7 +3,7 @@
   "title": "UI Tester",
   "icon": "🎬",
   "rancherIcon": "play",
-  "description": "Tests the pull request's dashboard in a browser, against the test Rancher, the way a reviewer would: every page and flow the change touches, and what it could regress. Files each bug it finds with a GIF and a video of it, keeps no recording of what works, and reproduces the review's user-visible claims, holding back those it cannot.",
+  "description": "Tests the pull request's dashboard in a browser, against the test Rancher, the way a reviewer would: every page and flow the change touches, and what it could regress. Files each bug it finds with a video of it, keeps no recording of what works, and reproduces the review's user-visible claims, holding back those it cannot.",
   "args": {
     "rerunEnabled": true
   },

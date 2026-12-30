@@ -21,8 +21,8 @@ It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-
 | `tests` | Test Coverage | For each new behaviour, a test that fails without the change – proven by reverting it in a worktree. |
 | `rancher` | Test Rancher | Creates the reviewer's own test Rancher, or reuses it when it is up (the harness's bundled `deploy-rancher.sh`), and reports its URL. |
 | `edit` | Review Editor | Merges the findings, drops what master already had, strips suggested fixes, cuts each comment to one or two lines. Writes `review/REVIEW.md`. |
-| `ui` | UI Tester | Runs the pull request's dashboard (`yarn dev`) against the test Rancher and tests it in the browser as a reviewer would: plans the areas the change touches and what it could regress (`review/ui-test-plan.md`), uses each one, and files every bug found with a GIF and a video (the harness's bundled `screen-record.ts`) – recordings of what works are deleted. Also reproduces the review's user-visible claims, holding back those it cannot. |
-| `publish` | Review Publisher | **Off by default.** Files the review as a pending GitHub review, with the recordings embedded (the GIF inline, a link to the video). Never submits it. |
+| `ui` | UI Tester | Runs the pull request's dashboard (`yarn dev`) against the test Rancher and tests it in the browser as a reviewer would: plans the areas the change touches and what it could regress (`review/ui-test-plan.md`), uses each one, and files every bug found with a video (the harness's bundled `screen-record.ts`) – recordings of what works are deleted. Also reproduces the review's user-visible claims, holding back those it cannot. |
+| `publish` | Review Publisher | **Off by default.** Files the review as a pending GitHub review, with the recordings, which play in its comments. Never submits it. |
 
 The six review steps run in parallel, after `context`: the acceptance criteria are written there, before any of them
 judges the code, so `acceptance` does not wait for a step of its own (and the review does not grade its own homework). A
@@ -50,8 +50,8 @@ mcp/mcp.json                MCP servers: Playwright (headless; the browser sidec
   server also uses: the harness chart's browser sidecar in a cluster (`BROWSER_CDP_URL`); locally, start one
   (`google-chrome --headless=new --remote-debugging-port=9222`) and set `BROWSER_CDP_URL=http://127.0.0.1:9222`.
 - **Review Publisher** – `REVIEW_MEDIA_REPO`: a public repository you own (`owner/name`) where the recordings are
-  committed (`reviews/<pr>/<run>/…`), so the comments can show them – GitHub's API cannot attach files to review
-  comments. Empty: comments without recordings.
+  uploaded, in an issue named *Recordings of reviews* (its issues must be turned on), so the comments can play them: a file
+  cannot be attached to a review comment itself. Empty: comments without recordings.
 - **Review Publisher** – `REVIEW_TOKEN` (optional): the token of the person the review is filed for, with "Pull requests:
   write" on rancher/dashboard. Empty: `GH_TOKEN`, so the pending review is that token's owner's. Turn the step on with
   its **Enabled** setting, or per run.

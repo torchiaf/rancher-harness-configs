@@ -3,7 +3,7 @@
   "title": "Tester",
   "icon": "🧪",
   "rancherIcon": "flask",
-  "description": "Takes what the code review found to fix, runs lint, l10n, Jest, build, Cypress e2e and Playwright visual checks; reports actionable failures. Once everything passes, records the change working in the browser – a GIF, a video and a screenshot of each user-visible criterion – for its pull request.",
+  "description": "Takes what the code review found to fix, runs lint, l10n, Jest, build, Cypress e2e and Playwright visual checks; reports actionable failures. Once everything passes, records the change working in the browser – a video and a screenshot of each user-visible criterion – for its pull request.",
   "args": {
     "rerunEnabled": true
   },

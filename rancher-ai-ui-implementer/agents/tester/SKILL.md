@@ -181,8 +181,8 @@ change in action for its pull request, before you stop the package server, in th
    where it starts and start recording with the bundled `screen-record.ts` (path under *Bundled tools*):
    `node <screen-record.ts path> start <run directory>/media/<n> --match <host of TEST_BASE_URL>`.
 2. Do what a user does to see it – open the chat (Alt+K), type, click – at a human pace: wait a second after each
-   action, and end on the result, visible for two seconds. Under a minute; the GIF under about 10 MB.
-3. Stop: `node <screen-record.ts path> stop <run directory>/media/<n> <name>` – it prints the `.gif` and `.webm`.
+   action, and end on the result, visible for two seconds. Under a minute, and under 10 MB.
+3. Stop: `node <screen-record.ts path> stop <run directory>/media/<n> <name>` – it prints the `.mp4`.
 4. Take a screenshot of the result (Playwright MCP) and save it as `<run directory>/media/<n>/<name>.png`.
 
 Never record a secret (a token or password field's value). Nothing to show in the UI (`e2eSpecs` empty, a change with
@@ -210,8 +210,8 @@ E2E coverage is mandatory for user-facing criteria (anything a user can see or d
 
 `status` is `pass` only if every required check passes and every criterion is covered.
 
-`media` (when it passed): `[{ "caption": "<what it shows, one line>", "criteria": ["…"], "gif": "<path>", "webm": "<path>", "png": "<path>" }]`
-– the recordings above, absolute paths; any of the three files may be missing when it could not be made.
+`media` (when it passed): `[{ "caption": "<what it shows, one line>", "criteria": ["…"], "mp4": "<path>", "png": "<path>" }]`
+– the recordings above, absolute paths; either file may be missing when it could not be made.
 
 ```json
 {

@@ -122,13 +122,13 @@ server or of the test Rancher is not filed – note it in `tested`.
 
 A bug that shows in the UI: record it on its own, the shortest steps that show it, ending on the problem visible for
 two seconds – `node <screen-record.ts> start <run directory>/review/media/<n> --match <host of api>`, the steps, `node
-<screen-record.ts> stop <run directory>/review/media/<n> <name>` prints the `.gif` and `.webm` (under about 10 MB).
+<screen-record.ts> stop <run directory>/review/media/<n> <name>` prints the `.mp4` (under 10 MB).
 Keep no recording of what works.
 
 Write its comment in the review's style: one or two sentences, at most about 230 characters – what the user meets,
 when, and why it matters; no suggested fix, no preamble. Put it on the `pr.diff` line that causes it (`path`, `line`,
 `side`), with `from: ["tester"]`, `evidence` (the messages sent, the answers queued, what came back) and `media: {
-"gif", "webm" }` when recorded; no such line: a bullet in `prComment`, and its recording in `prMedia`. A bug seen only
+"mp4" }` when recorded; no such line: a bullet in `prComment`, and its recording in `prMedia`. A bug seen only
 with the real model, not with llm-mock, starts with the model's name (`**<model>:** …`) and has it in `models`; a
 preview, an old, a small local or a custom model: `**Non-blocking, <model>:** …`, with `"blocking": false`. Skip a bug
 a comment of the review already reports – add your evidence to that comment instead.
@@ -164,7 +164,7 @@ the pages you opened. Leave the pull request's AI agent running.
 - `comments`: the review's comments, in the same shape (`models`, `blocking` and their label included) and order,
   without the ones moved out, and the bugs found added in file order, `media` on the recorded ones.
 - `notReproduced`: `[{ "path", "line", "body", "tried" }]`.
-- `prMedia`: `[{ "caption", "gif", "webm" }]` – the recordings of the bugs in `prComment`'s bullets.
+- `prMedia`: `[{ "caption", "mp4" }]` – the recordings of the bugs in `prComment`'s bullets.
 - `prComment`: the upstream one, with the bugs that have no line added as bullets, and one line on what was tested
   ("Tested in a real Rancher (llm-mock): <areas and modes>; N bugs found").
 - `summary`: the areas tested, the bugs found, and the review's claims reproduced, passed through and not reproduced.

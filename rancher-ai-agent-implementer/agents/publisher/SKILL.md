@@ -41,19 +41,19 @@ git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $(printf 'x-ac
 
 ## 3. The recording
 
-`media` of the checks, when there is one: GitHub's API cannot attach files, so commit it to the fork, on its own branch
-`harness-media`, under `<branch>/<commit>/<file name>`:
+`media` of the checks (`mp4`), when there is one, is attached to the pull request, at the end of `## Tests`. `gh` uploads a file that the body names by its path, and puts
+its address there. A video then shows as a player, when it is **alone in its paragraph, with nothing between the brackets**:
 
-```bash
-gh api "repos/$FORK/branches/harness-media" >/dev/null 2>&1 || \
-  gh api -X POST "repos/$FORK/git/refs" -f ref=refs/heads/harness-media -f sha="$(gh api "repos/$FORK/commits/HEAD" --jq .sha)"
-base64 -w0 <file> > <run directory>/upload.b64
-jq -n --arg m "Recording for <branch> @ <commit>" --rawfile c <run directory>/upload.b64 '{message: $m, content: $c, branch: "harness-media"}' > <run directory>/upload.json
-gh api -X PUT "repos/$FORK/contents/<branch>/<commit>/<file name>" --input <run directory>/upload.json --jq .commit.sha
+```markdown
+<caption>
+
+![](<absolute path>.mp4)
 ```
 
-Show the GIF inline – `![<caption>](https://github.com/<FORK>/raw/<sha>/<branch>/<commit>/<name>.gif)` – with a link to the
-video. An upload that fails never fails the publish: say it in `summary`.
+Add one `--attach <path>` for each file to the command that posts the body (`gh pr create`, `gh pr comment` or `gh pr edit`),
+and read the result: no path of this machine is left in it.
+
+An upload that fails (an older `gh` has no `--attach`) never fails the publish: say it in `summary`.
 
 ## 4. The draft pull request
 
@@ -62,7 +62,7 @@ number,url,headRepositoryOwner`, of the fork's owner), or continued: the push up
 commits do, and how they were tested.
 
 Otherwise: `gh pr create -R rancher/rancher-ai-agent --draft --base main --head <fork owner>:<branch> --title "<title>"
---body-file <run directory>/pull-request.md`.
+--body-file <run directory>/pull-request.md --attach <recording>`.
 
 - **Title**: what it does, in the imperative, like the repository's: "Check thread user on websocket connect".
 - **Body**, short and in plain words – a maintainer reads it in a minute:
@@ -101,9 +101,22 @@ Never mark it ready, merge it, request reviewers, or comment on the issue.
 
 ## Only the branch
 
-When the run input `pullRequest` is `n/a` (or `no`), somebody else opens the pull request: do all of the above – the checks, the
-push, the recordings – but open no pull request and comment on none. Report `"pullRequest": null` (or the existing one
+When the run input `pullRequest` is `n/a` (or `no`), somebody else opens the pull request: do the checks and the push, but open no pull request and comment on none. Report `"pullRequest": null` (or the existing one
 that was continued) and what you would have opened: `"proposedPullRequest": { "title": "…", "body": "…" }`.
+
+The recordings (`mp4`) go to the fork, on its own branch `harness-media`, under `<branch>/<commit>/<file name>`: there they can be
+downloaded, but do not play. Whoever opens the pull request attaches them.
+
+```bash
+gh api "repos/$FORK/branches/harness-media" >/dev/null 2>&1 || \
+  gh api -X POST "repos/$FORK/git/refs" -f ref=refs/heads/harness-media -f sha="$(gh api "repos/$FORK/commits/HEAD" --jq .sha)"
+base64 -w0 <file> > <run directory>/upload.b64
+jq -n --arg m "Recording for <branch> @ <commit>" --rawfile c <run directory>/upload.b64 '{message: $m, content: $c, branch: "harness-media"}' > <run directory>/upload.json
+gh api -X PUT "repos/$FORK/contents/<branch>/<commit>/<file name>" --input <run directory>/upload.json --jq .commit.sha
+```
+
+In the proposed body, each is `![](https://github.com/<FORK>/raw/<sha>/<branch>/<commit>/<name>.mp4)`, alone in its paragraph, after its
+caption.
 
 ## Output
 

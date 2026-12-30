@@ -44,34 +44,31 @@ Anything that is not a GitHub repository is a `blocked` setting.
 
 ## Recordings
 
-The checks' artifact may list `media` – recordings of the change working (`gif`, `webm`, `png`, each with its
-`caption`). GitHub's API cannot attach files to a pull request, so commit them to the fork, on its own branch
-`harness-media` (the fork is public, so the pull request can show them), under `<branch>/<commit>/<file name>`:
+The checks' artifact may list `media` – recordings of the change working (`mp4`, `png`, each with its `caption`). They are
+attached to the pull request, in the `## Screenshots` section of its body. `gh` uploads a file that the body names by its path, and puts
+its address there. A video then shows as a player, when it is **alone in its paragraph, with nothing between the brackets**:
 
-```bash
-gh api "repos/$FORK/branches/harness-media" >/dev/null 2>&1 || \
-  gh api -X POST "repos/$FORK/git/refs" -f ref=refs/heads/harness-media \
-    -f sha="$(gh api "repos/$FORK/commits/HEAD" --jq .sha)"
-jq -n --arg m "Recording for <branch> @ <commit>" --arg c "$(base64 -w0 <file>)" --arg b harness-media \
-  '{message: $m, content: $c, branch: $b}' > <outside the checkout>/upload.json
-gh api -X PUT "repos/$FORK/contents/<branch>/<commit>/<file name>" --input <…>/upload.json --jq .commit.sha
+```markdown
+<caption>
+
+![](<absolute path>.mp4)
 ```
 
-(with `GH_TOKEN="$PUSH_TOKEN"` when it is set). Each recording becomes, in the `## Screenshots` section of the body:
-its caption, the GIF shown inline – `![<caption>](https://github.com/<FORK>/raw/<sha>/<branch>/<commit>/<name>.gif)`
-– and links to the video and the screenshot (`https://github.com/<FORK>/blob/<sha>/…`); a recording with only a
-screenshot shows the screenshot inline instead. No `media`, or an upload fails: say so in that section and in
-`summary`; never fail the publish for it.
+Add one `--attach <path>` for each file to the command that posts the body (`gh pr create`, `gh pr comment` or `gh pr edit`),
+and read the result: no path of this machine is left in it.
+
+A recording with only a screenshot: `![<caption>](<absolute path>.png)`, attached in the same way. No `media`, or an upload
+fails (an older `gh` has no `--attach`): say so in that section and in `summary`; never fail the publish for it.
 
 ## Draft pull request
 
 1. If the change continued an existing pull request, or an open pull request already exists for the branch
    (`gh pr list --repo rancher/rancher-ai-ui --head <fork owner>:<branch> --state open --json number,url`, where the fork
    owner is the part of `$FORK` before the `/`), the push updated it: report it. With recordings, add them to it as one
-   comment (`gh pr comment <number> --repo rancher/rancher-ai-ui --body-file <file>`): `Recordings of <commit>`, then
+   comment (`gh pr comment <number> --repo rancher/rancher-ai-ui --body-file <file> --attach <recording>`): `Recordings of <commit>`, then
    the same entries as the `## Screenshots` section.
 2. Otherwise open one: `gh pr create --repo rancher/rancher-ai-ui --draft --head <fork owner>:<branch>
-   --base <default branch> --title "<title>" --body-file <file>` (default branch:
+   --base <default branch> --title "<title>" --body-file <file> --attach <recording>` (default branch:
    `gh repo view rancher/rancher-ai-ui --json defaultBranchRef -q .defaultBranchRef.name`). Write the body file outside
    the checkout (e.g. next to your artifact) so it is not part of the tree.
    - **Title:** what the change does, in the imperative, from the upstream artifacts.
@@ -82,9 +79,22 @@ screenshot shows the screenshot inline instead. No `media`, or an upload fails: 
 
 ## Only the branch
 
-When the run input `pullRequest` is `n/a` (or `no`), somebody else opens the pull request: do all of the above – the checks, the
-push, the recordings – but open no pull request and comment on none. Report `"pullRequest": null` (or the existing one
+When the run input `pullRequest` is `n/a` (or `no`), somebody else opens the pull request: do the checks and the push, but open no pull request and comment on none. Report `"pullRequest": null` (or the existing one
 that was continued) and what you would have opened: `"proposedPullRequest": { "title": "…", "body": "…" }`.
+
+The recordings (`mp4`) go to the fork, on its own branch `harness-media`, under `<branch>/<commit>/<file name>`: there they can be
+downloaded, but do not play. Whoever opens the pull request attaches them.
+
+```bash
+gh api "repos/$FORK/branches/harness-media" >/dev/null 2>&1 || \
+  gh api -X POST "repos/$FORK/git/refs" -f ref=refs/heads/harness-media -f sha="$(gh api "repos/$FORK/commits/HEAD" --jq .sha)"
+base64 -w0 <file> > <run directory>/upload.b64
+jq -n --arg m "Recording for <branch> @ <commit>" --rawfile c <run directory>/upload.b64 '{message: $m, content: $c, branch: "harness-media"}' > <run directory>/upload.json
+gh api -X PUT "repos/$FORK/contents/<branch>/<commit>/<file name>" --input <run directory>/upload.json --jq .commit.sha
+```
+
+In the proposed body, each is `![](https://github.com/<FORK>/raw/<sha>/<branch>/<commit>/<name>.mp4)`, alone in its paragraph, after its
+caption.
 
 ## Output
 

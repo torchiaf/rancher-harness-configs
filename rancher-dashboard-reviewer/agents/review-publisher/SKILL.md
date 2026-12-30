@@ -23,25 +23,21 @@ file".
 
 ## 2. The recordings
 
-For each comment with `media`, and each entry of `prMedia`, when `REVIEW_MEDIA_REPO` is set: commit its `.gif` and `.webm` there through the
-contents API, with the same token, under `reviews/<pr number>/<run id>/<file name>`:
+For each comment with `media`, and each entry of `prMedia`, when `REVIEW_MEDIA_REPO` is set. A file cannot be attached to a review
+comment, but the comment plays a video that is attached somewhere else: a comment of the issue *Recordings of reviews* in that
+repository.
 
-```bash
-jq -n --arg m "Recording for rancher/dashboard#<N>" --arg c "$(base64 -w0 <file>)" '{message: $m, content: $c}' > /tmp/upload.json
-gh api -X PUT "repos/$REVIEW_MEDIA_REPO/contents/reviews/<N>/<run id>/<file name>" --input /tmp/upload.json --jq .commit.sha
-```
+1. Find the issue: `gh issue list -R "$REVIEW_MEDIA_REPO" --state all --search '"Recordings of reviews" in:title' --json number`.
+   None: `gh issue create -R "$REVIEW_MEDIA_REPO" --title "Recordings of reviews" --body "The videos shown in review comments."`
+2. Upload the recording: `gh issue comment <issue> -R "$REVIEW_MEDIA_REPO" --body "dashboard <N>, run <run id>" --attach
+   <file>.mp4`. It prints the comment's link, which ends in its id. Never write `#<N>` or a link to the pull request there:
+   GitHub would show it on the pull request, before the review is submitted.
+3. Its address: `gh api "repos/$REVIEW_MEDIA_REPO/issues/comments/<id>" --jq .body` has it
+   (`https://github.com/user-attachments/assets/…`).
+4. Append that address, as it is, to the body of the review comment, **alone in its own paragraph**: otherwise it is a link, not a
+   player. A `prMedia` recording goes at the end of the review's body, after its `caption`.
 
-Then append to the comment's body, after a blank line, the GIF – shown inline – and a link to the video, both pinned to
-that commit:
-
-```markdown
-![<what it shows, a few words>](https://github.com/<REVIEW_MEDIA_REPO>/raw/<sha>/reviews/<N>/<run id>/<name>.gif)
-[Video](https://github.com/<REVIEW_MEDIA_REPO>/blob/<sha>/reviews/<N>/<run id>/<name>.webm)
-```
-
-A `prMedia` recording goes at the end of the body, after its `caption`.
-
-`REVIEW_MEDIA_REPO` not set, or an upload fails: file the comment without its recording, and say so in `summary`.
+`REVIEW_MEDIA_REPO` not set, or an upload fails (an older `gh` has no `--attach`): file the comment without its recording, and say so in `summary`.
 
 ## 3. One pending review per person
 

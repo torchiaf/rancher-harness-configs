@@ -84,7 +84,7 @@ node tools/ai-agent-chat.ts send "List the pods in the default namespace" "Which
 - **Tester** – `AI_AGENT_LLM_PROVIDER`, `AI_AGENT_LLM_MODEL`, `AI_AGENT_LLM_API_KEY` (optional; `AI_AGENT_LLM_URL`, `AI_AGENT_LLM_REGION`): a real model to also test with. It costs tokens.
 - **Review Publisher** – `REVIEW_TOKEN`: the token of the person the review is filed for, with "Pull requests: write" on
   rancher/rancher-ai-agent. Empty: `GH_TOKEN`. `REVIEW_MEDIA_REPO` (optional): a public repository you own (`owner/name`) for the recordings of
-  bugs seen in the UI. Turn the step on with its **Enabled** setting, or per run.
+  bugs seen in the UI: they are uploaded in an issue there (its issues must be turned on), and play in the comments. Turn the step on with its **Enabled** setting, or per run.
 
 **The node must allow enough inotify instances.** Each Rancher uses many, and Linux allows 128 per user by default: where one or two already run, a new one
 fails to start ("too many open files" in its k3s log). Raise it on the node: `sysctl -w fs.inotify.max_user_instances=512` (the CI of rancher-ai-agent does the same), and

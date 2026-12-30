@@ -184,8 +184,8 @@ For the pull request, so a reviewer sees it working:
   matter, as `<run directory>/evidence/<n>-<name>.txt`. For a bug, also main's, when you ran it there.
 - **A recording**, when you used the browser (§3) and the difference shows in the chat – one, under a minute: `node <screen-record.ts> start
   <run directory>/media/<n> --match <host of api>`, the steps at a human pace, ending on the result visible for two
-  seconds, then `node <screen-record.ts> stop <run directory>/media/<n> <name>` prints the `.gif` (under about 10 MB) and
-  `.webm`. A recording that cannot be made never fails the checks.
+  seconds, then `node <screen-record.ts> stop <run directory>/media/<n> <name>` prints the
+  `.mp4` (under 10 MB). A recording that cannot be made never fails the checks.
 
 Never a token, a password or a key in either.
 
@@ -209,7 +209,7 @@ when the environment does not let you tell.
   "failures": [{ "kind": "review|test|coverage|chart|live", "criterion": 1, "file": "app/services/agent/supervisor.py", "message": "What was done, what came back, what was expected", "evidence": "The command and its output, cut to what matters", "hint": "Where to look" }],
   "notTried": ["Plan approval with two sign-ins: time was over; covered by test_plan_with_two_sign_ins"],
   "evidence": [{ "criterion": 1, "mode": "supervisor", "caption": "One line", "file": "<run directory>/evidence/1-declined.txt" }],
-  "media": [{ "caption": "…", "gif": "…", "webm": "…" }],
+  "media": [{ "caption": "…", "mp4": "…" }],
   "mainBugs": []
 }
 ```

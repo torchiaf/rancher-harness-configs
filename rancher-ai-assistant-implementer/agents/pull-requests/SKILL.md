@@ -52,13 +52,24 @@ Tested together in a real Rancher: <what was tried, in which modes, with llm-moc
 ```
 
 The second pull request does not exist when you write the first: open both, then add the missing link with `gh pr edit
-<number> -R <repo> --body-file <file>`. Read both once more on GitHub: the links work, and no placeholder is left.
+<number> -R <repo> --body-file <file>` – to its text as it is on GitHub now, where the videos have their address. Read both once more on GitHub: the links work, and no placeholder is left.
 
-**The recording** (`media`): GitHub's API cannot attach files. Commit it to the fork of the UI, on its branch `harness-media`,
-under `<branch>/<commit>/<file name>` – `gh api -X PUT "repos/<fork>/contents/<path>" --input <json file>`, with `message`,
-`content` in base64 and `branch`; create the branch from the fork's default one when it is missing (`gh api -X POST
-"repos/<fork>/git/refs"`). Then `![<caption>](https://github.com/<fork>/raw/<sha>/<path>)` in both. An upload that fails never
-fails the publish: say it in `summary`.
+**The recordings** are the `media` of the joint test (`mp4`), and the videos that a `proposedPullRequest` links
+(`![](https://github.com/<fork>/raw/….mp4)`): download each of those to the run directory (`curl -fsSL -o <file> <link>`), and put
+its path in place of the link. `gh` uploads a file that the body names by its path, and puts
+its address there. A video then shows as a player, when it is **alone in its paragraph, with nothing between the brackets**:
+
+```markdown
+<caption>
+
+![](<absolute path>.mp4)
+```
+
+Add one `--attach <path>` for each file to the command that posts the body (`gh pr create`, `gh pr comment` or `gh pr edit`),
+and read the result: no path of this machine is left in it.
+
+The address of an uploaded video works in the other pull request too. An upload that fails (an older `gh` has no `--attach`)
+never fails the publish: leave the video out, and say it in `summary`.
 
 - `Fixes <issue URL>` only in the pull request that completes the issue – for one that needs both, the one released last.
   The other says `Part of <issue URL>`.

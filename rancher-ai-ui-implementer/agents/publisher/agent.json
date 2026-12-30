@@ -18,7 +18,7 @@
       "key": "PUSH_TOKEN",
       "label": "GitHub token for the fork",
       "secret": true,
-      "help": "Token with \"Contents: write\" on the fork (the branch, and the recordings on its harness-media branch) and permission to open pull requests on rancher/rancher-ai-ui (a classic token with public_repo). Empty: the agent uses its existing `gh` login."
+      "help": "Token with \"Contents: write\" on the fork and permission to open pull requests on rancher/rancher-ai-ui (a classic token with public_repo). To attach the recordings, its owner needs push access to rancher/rancher-ai-ui. Empty: the agent uses its existing `gh` login."
     }
   ],
   "mcp": [],

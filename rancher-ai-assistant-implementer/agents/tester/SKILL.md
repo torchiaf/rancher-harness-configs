@@ -143,7 +143,7 @@ same (§3 has both checkouts). A problem they have too is not this change's, unl
 
 - **A recording** of each thing a user can now see – one can show several – under a minute: `node <screen-record.ts> start <run
   directory>/media/<n> --match <host of api>`, the steps at a human pace, ending on the result visible for two seconds, `node
-  <screen-record.ts> stop <run directory>/media/<n> <name>`. It prints the `.gif` (under about 10 MB) and `.webm`.
+  <screen-record.ts> stop <run directory>/media/<n> <name>`. It prints the `.mp4` (under 10 MB).
 - **The conversation** behind it, as the AI agent sent it, cut to what matters: `<run directory>/evidence/<n>-<name>.txt`.
 
 Never a token, a password or a key in either. A recording that cannot be made never fails the checks.
@@ -171,7 +171,7 @@ failure.
   "failures": [{ "side": "ui|agent|contract", "turnedOff": false, "kind": "side|together|mixed", "criterion": 1, "message": "What was done, what the user saw, what was expected", "evidence": "What was sent, and the contract's sentence", "hint": "Where to look" }],
   "notTried": [],
   "evidence": [{ "criterion": 1, "caption": "…", "file": "…" }],
-  "media": [{ "caption": "…", "gif": "…", "webm": "…" }],
+  "media": [{ "caption": "…", "mp4": "…" }],
   "mainBugs": []
 }
 ```
