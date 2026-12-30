@@ -11,13 +11,15 @@
     {
       "key": "TEST_USERNAME",
       "label": "Test Rancher user",
-      "help": "User to log in to the test Rancher with, e.g. admin."
+      "help": "User to log in to the test Rancher with, e.g. admin.",
+      "required": true
     },
     {
       "key": "TEST_PASSWORD",
       "label": "Test Rancher password",
       "secret": true,
-      "help": "Its password."
+      "help": "Its password.",
+      "required": true
     }
   ],
   "mcp": [
