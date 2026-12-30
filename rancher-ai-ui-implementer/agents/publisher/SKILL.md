@@ -17,10 +17,11 @@ Anything that is not a GitHub repository is a `blocked` setting.
 
 ## Before publishing
 
-1. **The checks passed.** An upstream artifact reports the checks of this change with `"status": "pass"`. If none
-   does, report `"status": "skipped"` with the reason – never publish an untested change. The exception: the tests were
-   turned off for this run (`"disabled": true`) and the run input `pullRequest` is `n/a`. Whoever takes the branch tests it:
-   push it, and say in `summary` that it is not tested, with every `blocking` finding of the code review: nobody else reports them.
+1. **The checks passed.** An upstream artifact reports the checks of this change with `"status": "pass"`. If none does:
+   - **The developer wanted no tests**: they were turned off (`"disabled": true`), or they are `skipped` and the developer prompt asks for
+     it. Publish, and say that it is not tested (see *Not tested*).
+   - **Any other reason**: report `"status": "skipped"` with the reason. Never publish a change that failed its checks, or that nobody
+     decided to leave untested.
 2. **The branch and commit.** Take `branch` and `commit` from the upstream artifacts; check that the checkout is on
    that branch (`git rev-parse --abbrev-ref HEAD`) at that commit (`git rev-parse --short HEAD`). Never publish the
    default branch (`main`).
@@ -76,6 +77,22 @@ fails (an older `gh` has no `--attach`): say so in that section and in `summary`
      passed (from the upstream artifacts), a `## Screenshots` section with the recordings (above), and a last line
      `_Opened automatically by Rancher Harness._`
 3. Never mark it ready for review, merge it, request reviewers or comment on the issue.
+
+## Not tested
+
+A change published without tests says so first: in the body of the pull request, before anything else, or in one comment when the pull
+request was already open. Write what is true here: some checks may have run.
+
+```markdown
+> [!WARNING]
+> **Not tested**, as the developer asked. <What was checked instead, e.g. only the code review.>
+```
+
+Add the `blocking` findings of the code review, when there are any: nobody else reports them. Leave out the sections about tests and
+recordings, and say in `summary` that it is not tested.
+
+**Only the branch is wanted** (below): whoever takes it tests it. Leave the warning out of the proposed body, and say it only in `summary`,
+with those `blocking` findings.
 
 ## Only the branch
 

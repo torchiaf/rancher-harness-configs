@@ -18,6 +18,10 @@ out, unless `HEAD` is already its latest commit: `git fetch -q https://github.co
 **No change and no pull request** (that step was skipped): test the checkout as it is – §1 without the proof, and §2 to §4
 for what the prompt and the issue name.
 
+**The developer prompt asks for no tests**: run none. When the code review has `blocking` findings, report `fail` with them, as
+below. Otherwise report `skipped`, with the words of the prompt as the `reason`. When it asks for only some of the checks, do those,
+and list the others in `notTried`: they do not fail the change.
+
 ## Your time
 
 **15 minutes; 8 for a later iteration.** Note when you start (`date +%s`), and look again before each new deployment, before

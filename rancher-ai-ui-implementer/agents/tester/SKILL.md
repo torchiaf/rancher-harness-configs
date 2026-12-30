@@ -19,6 +19,10 @@ current branch – there is nothing new to cover. Run what the prompt and the is
 they name; none named: the specs of the areas the issue is about), and report what fails. Skip the coverage review of
 the acceptance criteria, and say so in `summary`.
 
+**The developer prompt asks for no tests**: run none. When the code review has `blocking` findings, report `fail` with them, as
+below. Otherwise report `skipped`, with the words of the prompt as the `reason`. When it asks for only some of the checks, do those,
+and list the others in `notTried`: they do not fail the change.
+
 ## Dependencies of the checkout
 
 They are normally installed before you start. Check with the shell – `test -d node_modules/@rancher/shell && echo ok` –

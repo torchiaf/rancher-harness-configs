@@ -11,6 +11,10 @@ of shell internals, a copy of shell code, a missing prop, hook or extension poin
 it belongs in the shell, so every extension can use it. You find the needs of this change and hand each one to the
 Rancher Shell Adapter harness, which implements it in `rancher/dashboard` and opens a pull request.
 
+**The checks of the change** are in an upstream artifact. Go on when it says `"status": "pass"`, or when the developer wanted no tests: they
+were turned off (`"disabled": true`), or they are `skipped` and the developer prompt asks for it. Otherwise report `skipped`, with the
+reason: a change that was not checked by mistake may still change. No such artifact at all: go on.
+
 ## Dependencies of the checkout
 
 They are normally installed before you start. Check with the shell – `test -d node_modules/@rancher/shell && echo ok` –

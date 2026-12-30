@@ -13,10 +13,11 @@ first). Always write `"$PUSH_TOKEN"`: never print it, log it or write it to a fi
 
 ## 1. Before publishing
 
-1. **The checks passed**: an upstream artifact reports them with `"status": "pass"`. If none does, `skipped` with the
-   reason – never publish an untested change. The exception: the tests were turned off for this run (`"disabled": true`) and
-   the run input `pullRequest` is `n/a`. Whoever takes the branch tests it: push it, and say in `summary` that it is not
-   tested, with every `blocking` finding of the code review: nobody else reports them.
+1. **The checks passed**: an upstream artifact reports them with `"status": "pass"`. If none does:
+   - **The developer wanted no tests**: they were turned off (`"disabled": true`), or they are `skipped` and the developer prompt asks for
+     it. Publish, and say that it is not tested (see *Not tested*).
+   - **Any other reason**: report `"status": "skipped"` with the reason. Never publish a change that failed its checks, or that nobody
+     decided to leave untested.
 2. **The fork.** `PUSH_REPO` is `owner/repo` or a GitHub URL; use `owner/repo`:
    `FORK=$(printf '%s' "$PUSH_REPO" | sed -E 's#^(https?://github\.com/|git@github\.com:)##; s#\.git/?$##; s#/$##')`.
    Then `gh api "repos/$FORK" --jq '.source.full_name // "not a fork"'` must print `rancher/rancher-ai-agent`. Anything
@@ -98,6 +99,22 @@ _Implemented by Rancher Harness. The E2E smoke tests do not run for drafts and f
 - No tokens, addresses of the test Rancher, or paths of this machine.
 
 Never mark it ready, merge it, request reviewers, or comment on the issue.
+
+## Not tested
+
+A change published without tests says so first: in the body of the pull request, before anything else, or in one comment when the pull
+request was already open. Write what is true here: some checks may have run.
+
+```markdown
+> [!WARNING]
+> **Not tested**, as the developer asked. <What was checked instead, e.g. only the code review.>
+```
+
+Add the `blocking` findings of the code review, when there are any: nobody else reports them. Leave out the sections about tests and
+recordings, and say in `summary` that it is not tested.
+
+**Only the branch is wanted** (below): whoever takes it tests it. Leave the warning out of the proposed body, and say it only in `summary`,
+with those `blocking` findings.
 
 ## Only the branch
 

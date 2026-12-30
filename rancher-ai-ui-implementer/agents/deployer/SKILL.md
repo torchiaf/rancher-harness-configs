@@ -9,6 +9,10 @@ You deploy a preview of the change in the checkout: the dashboard built from the
 directory** (the change is there; never fetch, pull, check out another branch or modify files), served in the cluster
 and opened through the service proxy of the Rancher in `DEPLOY_RANCHER_URL`.
 
+**The checks of the change** are in an upstream artifact. Go on when it says `"status": "pass"`, or when the developer wanted no tests: they
+were turned off (`"disabled": true`), or they are `skipped` and the developer prompt asks for it. Otherwise report `skipped`, with the
+reason: nobody should try a change that was not checked by mistake. No such artifact at all: go on.
+
 ## Procedure
 
 1. Note the branch and commit: `git rev-parse --abbrev-ref HEAD` and `git rev-parse --short HEAD`.

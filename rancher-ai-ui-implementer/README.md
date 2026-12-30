@@ -32,6 +32,10 @@ jira  ─┘                         │       ▲                  │ ▲   �
 
 What the review and the tests find goes back to the Implementer, up to 3 times. The last three steps start once everything passes.
 
+### Without tests
+
+Turn `test` off, or ask for no tests in the prompt. The draft pull request is still opened, with a **Not tested** warning at the top.
+
 ### Existing pull requests
 
 When the issue already has an open pull request, the run continues it: new commits go to its branch.

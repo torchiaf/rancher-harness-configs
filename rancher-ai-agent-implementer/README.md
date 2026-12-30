@@ -24,7 +24,7 @@ issue ─► design ─┬─► implement ─► review ─► test ─► publ
 
 ### The loop
 
-What the review and the tests find goes back to the Implementer, up to 3 times. Only a change that passed is published.
+What the review and the tests find goes back to the Implementer, up to 3 times. A change that fails is never published.
 
 ### When it stops early
 
@@ -33,6 +33,10 @@ There is nothing to implement when:
 - the issue is already done, or `main` already behaves as asked;
 - it belongs to another repository;
 - it is an epic or a spike.
+
+### Without tests
+
+Turn `test` off, or ask for no tests in the prompt. The draft pull request is still opened, with a **Not tested** warning at the top.
 
 ### Existing pull requests
 
