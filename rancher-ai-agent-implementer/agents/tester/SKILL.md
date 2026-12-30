@@ -13,6 +13,18 @@ design (`modes`, `testPlan`, `liveChecks`), the change (`branch`, `commit`, `tes
 **No change in your inputs** (that step was skipped): test the checkout as it is – §1 without the proof, and §2 to §4
 for what the prompt and the issue name.
 
+## Your time
+
+**15 minutes; 8 for a later iteration.** Note when you start (`date +%s`), and look again before each new deployment, before
+the browser and before a new idea. The checks of §1 and the failure you are following are always finished. For the rest, when
+the time is over, stop: decide with what you have, and list in `notTried` what you left out. That is a good result: a rare
+combination is worth less than an answer today.
+
+**A later iteration.** Your earlier reports are in `<run directory>/artifacts/` (`test-*.json`; the newest is the last), and
+`git show --stat HEAD` is what changed since. Do §1 again: it takes two minutes. Live, only: each earlier failure, what the
+last commit can change, and one conversation in one mode it did not touch. The rest stays as it was reported: copy it. What was
+never tried live, because you stopped in §1, is still to be tried.
+
 ## 1. The fast checks
 
 All of them, also when one fails:
@@ -21,20 +33,21 @@ All of them, also when one fails:
 |---|---|
 | `review` | every `blocking` finding of the code review is a failure: copy it whole (`kind: "review"`), whoever fixes it sees only your list. The others are not failures |
 | `tests` | `bash <run-tests.sh> "$PWD"` – unit and integration, as the CI runs them |
-| `proof` | the new tests fail without the change (below) |
+| `proof` | the new tests fail without the change: the code review tried it, copy what its `checked` says. Only when it says nothing about it, or there was no review: do it yourself (below) |
 | `chart` | when `chart/` changed: `helm template t chart/agent`, with the defaults and with each new value |
 | `lock` | when `pyproject.toml` or `uv.lock` changed: `uv lock --check` |
 | `coverage` | each criterion the `testPlan` gives to a test has one, in each mode it names, that asserts it |
 
 (`PATH="$HOME/.local/bin:$PATH"`.) A test that also fails on the base is not this change's: name it in `summary`.
 
-**The proof**: a worktree of the change with the old code under the new tests:
+**The proof**, when it is yours to do: once, only the new tests, in a worktree of the change with the old code. The old code
+may wait forever where the new one answers: a test that runs out of time there has failed, as it should.
 
 ```bash
 WT=<run directory>/worktrees/without-change; PY="$PWD/.venv/bin/python"
 git worktree add --detach $WT HEAD
 (cd $WT && git checkout -q <base.sha> -- <each changed file of app/ that exists on the base>)
-PYTHON="$PY" bash <run-tests.sh> $WT <file>::<test> -q      # must FAIL, on its assertion
+PYTHON="$PY" timeout 60 bash <run-tests.sh> $WT <file>::<test> -q      # must FAIL, on its assertion
 git worktree remove --force $WT
 ```
 
@@ -89,7 +102,7 @@ does with them. `node <ai-agent-chat.ts> clear`, then `node <ai-agent-chat.ts> m
   `app/services/agent/planner/prompts.py`), then for each step the agent's answer and its evaluation (`yes`, `input`
   or `no`), then the final answer. A plan with a single step is handed over directly, with fewer calls.
 
-Then talk: `node <ai-agent-chat.ts> send [--agent rancher] "Show me the demo config map" "And its owner?"` prints each
+Then talk (several conversations: `play`, §3): `node <ai-agent-chat.ts> send [--agent rancher] "Show me the demo config map" "And its owner?"` prints each
 turn exactly as the UI receives it. The options at the top of its file cover the rest: `--stop-after`, `--chat <id>` to
 continue a chat, `--context`, `--user` for another user, `--tags confirmation yes` to answer a confirmation. `node
 <ai-agent-chat.ts> api GET /v1/api/chats` reads the REST API.
@@ -101,13 +114,23 @@ wording was not tried with a real model.
 
 ## 3. Try it as a user
 
-1. **Each criterion**, with the design's `liveChecks`: the conversation it is about, in **each mode it reaches** – one
-   agent (`--agent rancher`), supervisor (no `--agent`), planner (`--set plan.enabled=true`, and
-   `planApproval.enabled=true` for approvals). For a bug, follow the issue's own steps. A criterion nobody can reach
-   from outside is covered by its test: say so.
-2. **What it could break**: in each of those modes, a question that calls a read tool, one that creates a resource
-   confirmed with `yes`, the same refused with `no`, then a plain question. For a change to messages, state or storage,
-   also open the chat again (`GET /v1/api/chats/<id>/messages`).
+The integration tests already ran the agent through its WebSocket, with a fake model: the order of the messages, the errors,
+the refusals. Do not play them again. Live is for what they cannot show: the change installed by its chart, behind Rancher's
+proxy, with real users, permissions and tools. **About ten conversations, not each criterion in each mode:**
+
+1. **One conversation in each mode the change reaches**, following what the issue is about from the first message to the
+   last; it can show several criteria. The modes: one agent (`--agent rancher`; and the only one enabled, when the change is
+   about opening a chat or choosing the agent), supervisor (no `--agent`), planner (`--set plan.enabled=true`, and
+   `planApproval.enabled=true` only for a change of approvals). For a bug, follow the issue's own steps.
+2. **What the `testPlan` marks `live`**, and what no test covers.
+3. **What it could break**, once, in the mode the change reaches most: a creation confirmed with `yes`, one refused with
+   `no`, then a plain question. For a change to messages, state or storage, also read that chat again.
+
+A criterion that its tests cover, or that nobody can reach from outside, is met by them: say so in `by`.
+
+**Write the conversations of one deployment in one file and play them together**: `node <ai-agent-chat.ts> play <file>`. The
+top of the tool says how; each one has its mock answers and its steps, also a sign-in, a cancel, a chat opened again. Never
+write a client of your own. A new deployment takes a minute: first everything with the defaults, then the planner.
 
 Look at what a user would not forgive: an answer that never ends or is empty (after a "no" it is empty on main too: the
 UI shows the refusal); an error only in the log (`kubectl -n cattle-ai-agent-system logs deploy/rancher-ai-agent`); raw
@@ -115,10 +138,11 @@ tags, JSON or internal text in the answer; a resource changed without a yes, aft
 failing, or going on with what was refused; a chat that reads differently when it is opened again; a user seeing an
 agent or a chat that is not theirs.
 
-A change that shows in the **UI**: open `<api>` in the browser (the Playwright MCP tools, headless, 1280×800), log in,
-open the assistant from the header and do the same there. The UI extension is the released one: what needs a companion
-change in it is not a failure. It could not be installed (the deploy tool says so): skip this and the recording, and say
-it; the WebSocket conversations are what the UI receives.
+**In the browser**, only for a change that shows in the UI, once, in one mode. Not when this run was given a ready issue
+brief (the run input `brief`): the change is then tried in the browser with the other side of it, and recorded there. Open
+`<api>` (the Playwright MCP tools, headless, 1280×800), log in, open the assistant from the header and do the same there. The
+UI extension is the released one: what needs a companion change in it is not a failure. It could not be installed (the
+deploy tool says so): skip this and the recording, and say it; the WebSocket conversations are what the UI receives.
 
 The extension runs only on Rancher Prime, which the test Rancher is not. Do what the UI's own e2e tests do
 (`cypress/support/e2e.ts` in rancher-ai-ui): **before the first page**, in every new browser session, run this with
@@ -153,7 +177,7 @@ For the pull request, so a reviewer sees it working:
 
 - **The conversations**: for each criterion shown live, the messages sent and what came back, cut to the lines that
   matter, as `<run directory>/evidence/<n>-<name>.txt`. For a bug, also main's, when you ran it there.
-- **A recording**, when the difference shows in the chat of the UI – one, under a minute: `node <screen-record.ts> start
+- **A recording**, when you used the browser (§3) and the difference shows in the chat – one, under a minute: `node <screen-record.ts> start
   <run directory>/media/<n> --match <host of api>`, the steps at a human pace, ending on the result visible for two
   seconds, then `node <screen-record.ts> stop <run directory>/media/<n> <name>` prints the `.gif` (under about 10 MB) and
   `.webm`. A recording that cannot be made never fails the checks.
@@ -177,10 +201,11 @@ when the environment does not let you tell.
   "checks": { "review": "pass", "tests": "804 + 37 passed", "proof": "pass", "chart": "not changed", "lock": "not changed", "coverage": "pass", "live": "fail" },
   "criteria": [{ "id": 1, "status": "pass|fail", "by": ["tests/integration/test_multi_agent.py::test_declined_after_approved", "live: supervisor"] }],
   "failures": [{ "kind": "review|test|coverage|chart|live", "criterion": 1, "file": "app/services/agent/supervisor.py", "message": "What was done, what came back, what was expected", "evidence": "The command and its output, cut to what matters", "hint": "Where to look" }],
+  "notTried": ["Plan approval with two sign-ins: time was over; covered by test_plan_with_two_sign_ins"],
   "evidence": [{ "criterion": 1, "mode": "supervisor", "caption": "One line", "file": "<run directory>/evidence/1-declined.txt" }],
   "media": [{ "caption": "…", "gif": "…", "webm": "…" }],
   "mainBugs": []
 }
 ```
 
-`failures` and `evidence` are empty lists when there are none. Paths are absolute.
+`failures`, `notTried` and `evidence` are empty lists when there are none. Paths are absolute.

@@ -35,7 +35,8 @@ This change comes with <link to the other pull request>. <What each does, in one
 - **Release first**: <which, and why – or: in any order>
 - **Until both are released**: <what users see with the new UI and the released AI agent, and the reverse>
 
-Tested together in a real Rancher: <what was tried, in which modes, with llm-mock or which model>.
+Tested together in a real Rancher: <what was tried, in which modes, with llm-mock or which model>. <Not tried: the
+`notTried` of the test report, when there is any.>
 
 <the recording, when there is one>
 ```

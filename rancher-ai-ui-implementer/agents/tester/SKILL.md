@@ -22,22 +22,35 @@ not with file search, which skips git-ignored folders such as `node_modules`. On
 
 ## Work efficiently
 
-An e2e spec here takes minutes, and the step has a time limit: spend it on what the change can break.
+**15 minutes; 8 for a later iteration.** Note when you start (`date +%s`), and look again before each new group of specs, before
+the visual check and before a new idea. The required checks, with the change's own `e2eSpecs`, and the failure you are
+following are always finished. For the rest – the existing specs, the visual details, a second recording – when the time is
+over, stop: decide with what you have, and list in `notTried` what you left out.
+
+**A later iteration.** Your earlier reports are in `<run directory>/artifacts/` (`test-*.json`; the newest is the last), and
+`git show --stat HEAD` is what changed since. Do the checks without a browser again: they take a minute. Of the e2e tests, only
+those that failed, those the last commit adds or edits, and – when it changed product code – those that exercise that code. The
+visual check only when it changed what a user sees. The rest stays as it was reported: copy it. What was never run, because
+you stopped before the build, is still to be run.
+
+An e2e spec here takes minutes: spend them on what the change can break.
 
 - **Only what the change touches.** Run the Cypress tests the change adds or edits, and the existing ones that exercise
   the code it changed – picked by title with `--expose grep="<title>; <title>"` (the `it`/`describe` titles, `; `
-  between them; matching specs only, the rest is skipped). Whole spec files only for the final run below, and only the
-  change's `e2eSpecs`.
-- **Fail fast while you look for failures:** `TEST_TIMEOUT=15000` and `--config retries=0,…` – a failing test then costs
-  seconds, not three minutes. The final run uses the settings in the table (`TEST_TIMEOUT=60000`, the default retries).
+  between them; matching specs only, the rest is skipped). Whole spec files only for the change's
+  `e2eSpecs`.
+- **Fail fast:** the first run of every spec is with `TEST_TIMEOUT=15000` and `--config retries=0,…` – a failing test then
+  costs seconds, not three minutes. **What passes so has passed**: these settings are stricter than the CI's, do not run it
+  again. What fails, run once more with the settings of step 5 (`TEST_TIMEOUT=60000`, the default retries): it is a failure
+  only when it fails there too.
 - **Rerun only what failed** (its titles in `grep`) after a fix or a flaky result, never the whole set again.
 - **Never redo a check that passed in this attempt** – lint, l10n, unit and build results stand until the product code
   changes; the package server and the UIPlugin stay up between Cypress runs.
 - **One environment problem is not N test failures.** When tests fail for a reason outside the change (the Rancher or
   its AI agent does not answer, a tool is missing), stop the run, fix or report that one cause, then rerun.
 
-So: the targeted tests fast; then, once they pass, one final run of the change's `e2eSpecs` with the table's settings –
-its result is the `e2e` check.
+The `e2e` check is `pass` when each test of the change's `e2eSpecs`, and each existing one you picked, passed in one of these
+two runs.
 
 ## Checks (run in the checkout, in order)
 
@@ -112,7 +125,7 @@ launch other browsers yourself.
      [ -d rancher-ai-agent ] || git clone -q --depth 1 https://github.com/rancher/rancher-ai-agent.git
      [ -d rancher-ai-llm-mock ] || git clone -q --depth 1 https://github.com/rancher-sandbox/rancher-ai-llm-mock.git
      ```
-     Run the specs: `TEST_SKIP=setup,global-ui TEST_TIMEOUT=60000 yarn cypress:run --config video=false,screenshotOnRunFailure=false --spec <specs>`
+     Run the specs – the first time with the fast settings above in place of these: `TEST_SKIP=setup,global-ui TEST_TIMEOUT=60000 yarn cypress:run --config video=false,screenshotOnRunFailure=false --spec <specs>`
      (the variables above are already in the environment). No videos and no screenshots: nobody watches them in an
      unattended run.
      **When `BROWSER_SIDECAR_URL` is set** (e.g. in a Kubernetes deployment), browsers are not installed here: run the
@@ -159,7 +172,7 @@ change in action for its pull request, before you stop the package server, in th
 (`TEST_BASE_URL`, with the extension loaded). In the Playwright MCP browser, at 1280×800, logged in with
 `TEST_USERNAME` / `TEST_PASSWORD`:
 
-1. For each user-visible acceptance criterion (one recording can show several when they are one flow): open the page
+1. As few as possible: one recording shows all the user-visible acceptance criteria that fit in one flow. Open the page
    where it starts and start recording with the bundled `screen-record.ts` (path under *Bundled tools*):
    `node <screen-record.ts path> start <run directory>/media/<n> --match <host of TEST_BASE_URL>`.
 2. Do what a user does to see it – open the chat (Alt+K), type, click – at a human pace: wait a second after each
@@ -201,6 +214,7 @@ E2E coverage is mandatory for user-facing criteria (anything a user can see or d
   "summary": "2 failures: unit test and missing coverage",
   "checks": { "review": "pass", "lint": "pass", "l10n": "pass", "unit": "fail", "build": "pass", "e2e": "skipped", "visual": "skipped" },
   "criteria": [{ "criterion": "…", "coveredBy": ["Confirmation.test.ts › renders title"], "status": "pass" }],
+  "notTried": [],
   "failures": [
     {
       "kind": "review|lint|l10n|unit|build|e2e|visual|coverage",

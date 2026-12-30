@@ -19,8 +19,8 @@ issue ─► design ─┬─► implement ─► review ─► test ─► publ
 | `design` | Solution Designer | Starts from the latest `main`. Reproduces a bug with a test, finds its cause, follows the behaviour through the three modes (one agent, supervisor, planner) and to the UI, the MCP server, stored chats and upgrades, and picks the simplest solution with its test plan. **Stops the run** when `main` already behaves as asked. |
 | `rancher` | Test Rancher | Creates a test Rancher, or reuses it when it is up (the harness's `deploy-rancher.sh`), while the change is written. |
 | `implement` | Implementer | Writes the tests, then the change, and what goes with it (`openapi.yaml`, the chart, the CRD, the documents), on `harness/<issue>-<slug>` – or on the branch of the pull request that is already open. |
-| `review` | Code Reviewer | Reads the change with fresh eyes before it is tested: real bugs, simpler code, forgotten modes, contracts, security, what the model receives. Only what a user can meet, each point verified. |
-| `test` | Tester | Runs the unit and integration tests and proves the new ones fail without the change. Then installs the changed AI agent in the test Rancher and talks to it, for each criterion and mode, over the WebSocket and in the UI. |
+| `review` | Code Reviewer | Reads the change with fresh eyes before it is tested: real bugs, simpler code, forgotten modes, contracts, security, what the model receives, and whether the new tests fail without the change. Only what a user can meet, each point verified. |
+| `test` | Tester | Runs the unit and integration tests. Then installs the changed AI agent in the test Rancher and talks to it over the WebSocket and, when the change shows there, in the UI: about ten conversations – one in each mode the change reaches, what the tests cannot show, what it could break. It has about 15 minutes, and 8 for a later iteration, which tries only what failed and what changed; what it left out is in its report. |
 | `publish` | Publisher | Pushes the branch to your fork (`PUSH_REPO`) and opens a draft pull request that says what changed, how it was tested, and what the UI or the MCP server still need. |
 
 What the review and the tests report goes back to `implement`, up to 3 times. Only a change that passed is published. The
@@ -35,7 +35,7 @@ harness.config.json          steps, loop, limits, runners, run input, checkout
 agents/<name>/               each agent (SKILL.md + agent.json)
 tools/run-tests.sh           runs the repository's tests, whatever else uses their ports
 tools/deploy-ai-agent.sh     runs a checkout of rancher-ai-agent in the test Rancher
-tools/ai-agent-chat.ts       talks to it as the UI does, and controls llm-mock's answers
+tools/ai-agent-chat.ts       talks to it as the UI does – one conversation, or a file of them – and controls llm-mock's answers
 mcp/mcp.json                 MCP servers: Playwright (headless; the browser sidecar's Chrome in a cluster)
 ```
 

@@ -78,6 +78,7 @@ Otherwise: `gh pr create -R rancher/rancher-ai-agent --draft --base main --head 
 
 - <the tests added: what each one proves>
 - <what was tried in a real Rancher, in which modes; the answers came from llm-mock, or from which model>
+- <not tried: the `notTried` of the test report, when there is any>
 
 <details><summary>Conversation</summary>
 

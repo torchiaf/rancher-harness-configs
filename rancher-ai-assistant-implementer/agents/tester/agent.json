@@ -3,7 +3,7 @@
   "title": "Tester",
   "icon": "🧪",
   "rancherIcon": "flask",
-  "description": "Puts both changes in one Rancher – the UI built from its branch, the AI agent from its own – and uses the assistant in the browser as a user does: every criterion that needs both, in each mode, and each change with the released other side. Says which side is wrong when something fails; records what works for the pull requests.",
+  "description": "Puts both changes in one Rancher – the UI built from its branch, the AI agent from its own – and uses the assistant in the browser as a user does: every criterion that needs both, and each change with the released other side. Says which side is wrong when something fails; records what works for the pull requests.",
   "args": {
     "rerunEnabled": true
   },

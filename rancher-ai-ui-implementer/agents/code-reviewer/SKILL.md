@@ -56,7 +56,8 @@ Paths are in `pkg/rancher-ai-ui/`.
 11. **Simpler.** Something the shell, a composable or a store here already does; a watcher that could be a `computed`; a
     flag, prop or class nothing uses any more; a CSS override where the component has a variant; code no criterion needs.
     File it only with the simpler version in mind, when it removes a concept – never for taste.
-12. **The tests.** Which one fails if you take out the central line? Try it. Typical here: a title that says something
+12. **The tests.** Which one fails if you take out the central line? Try it, with `timeout 120`, and say in
+    `checked` what you took out and which tests failed. Typical here: a title that says something
     else than the assertion; a mock (`t`, a store getter) that answers the same whatever it is asked; a Cypress check that
     passes also before the action; a test that creates a resource or a setting and leaves it for the next spec. And the
     other way round: an existing spec or page object that the change breaks (search `cypress/` for a text, a

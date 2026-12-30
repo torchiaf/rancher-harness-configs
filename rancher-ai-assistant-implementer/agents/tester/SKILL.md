@@ -11,6 +11,15 @@ Each side of the change passed its own tests, against a stand-in of the other. Y
 In the upstream artifacts: the criteria (with `sides`), the contract and what to try (`together`, `mixedVersions`), the two
 changes (`result`, `branch`, `checks`), and the test Rancher (`api`, `kubeconfig`).
 
+**Your time: 25 minutes; 12 for a later iteration.** Note when you start (`date +%s`), and look again before each new
+installation and before a new idea. Always finish the entries of `together`, once each, and the failure you are following. For
+the rest, when the time is over, stop: decide with what you have, and list in `notTried` what you left out.
+
+**A later iteration.** Your earlier reports are in `<run directory>/artifacts/` (`test-*.json`; the newest is the last). Install
+again only the side with a new commit, then try: each earlier failure, the entries of `together` that this side can change, and
+the mixed version with it, only when what it sends or reads changed. The rest stays as it was reported: copy it. What was never
+tried is still to be tried.
+
 ## 1. Before installing anything
 
 - **A change with `"result": "failed"`**: report `fail` at once, with one failure per reason it gives (`kind: "side"`, its
@@ -87,10 +96,12 @@ Then open `<api>/dashboard`, log in, and open the assistant from the header (or 
 extension is loaded from `127.0.0.1` in the browser's requests. No assistant in the header: read the browser's console
 before you call it a failure.
 
-1. **Each entry of `together`**, in each of its modes: do what it says, and compare what the user sees **and** what was sent
+1. **Each entry of `together`**, in the browser in one mode – one conversation can show several entries – and in its other
+   modes as a conversation only (`play`, below): do what it says, and compare what the user sees **and** what was sent
    with the contract. The traffic is the WebSocket `/v1/ws/messages`: the same conversation with `node <ai-agent-chat.ts>
-   send [--agent rancher] "…"` prints it exactly as the UI receives it.
-2. **What is next to it**, once, in each of those modes: a question that calls a read tool; a change confirmed with yes;
+   send [--agent rancher] "…"` prints it exactly as the UI receives it. `node <ai-agent-chat.ts> play <file>` plays many, with
+   their mock answers, sign-ins and cancels (the top of the tool says how): use it, never write a client of your own.
+2. **What is next to it**, once, in one mode: a question that calls a read tool; a change confirmed with yes;
    the same refused; a stop in the middle of an answer; the chat closed, and opened again from the history.
 3. **The mixed versions**, when the contract changes what is sent: what `mixedVersions` says, with only that side changed.
    - The new UI with the released AI agent: `git clone -q --depth 1 https://github.com/rancher/rancher-ai-agent agent-main`,
@@ -147,10 +158,11 @@ in `by`.
   "checks": { "sides": "pass", "together": "fail", "newUiOldAgent": "pass", "oldUiNewAgent": "pass" },
   "criteria": [{ "id": 1, "status": "pass|fail", "by": ["browser: supervisor"] }],
   "failures": [{ "side": "ui|agent|contract", "kind": "side|together|mixed", "criterion": 1, "message": "What was done, what the user saw, what was expected", "evidence": "What was sent, and the contract's sentence", "hint": "Where to look" }],
+  "notTried": [],
   "evidence": [{ "criterion": 1, "caption": "…", "file": "…" }],
   "media": [{ "caption": "…", "gif": "…", "webm": "…" }],
   "mainBugs": []
 }
 ```
 
-`failures` and `evidence` are empty lists when there are none. Paths are absolute.
+`failures`, `notTried` and `evidence` are empty lists when there are none. Paths are absolute.

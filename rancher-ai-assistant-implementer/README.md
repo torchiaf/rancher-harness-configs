@@ -26,7 +26,7 @@ issue ─► plan ──┤                            ├─► rancher ─► 
 | `ui` | Rancher AI UI Implementer | Starts a run of the UI harness with that brief, follows it, brings back the tested branch. |
 | `agent` | Rancher AI Agent Implementer | The same with the AI agent harness, in parallel. |
 | `rancher` | Test Rancher | Creates a Rancher, or reuses it when it is up. |
-| `test` | Tester | Installs both branches in it and uses the assistant in the browser: what needs both sides, then each change with the released other side. Says **which side** is wrong. |
+| `test` | Tester | Installs both branches in it and uses the assistant in the browser: what needs both sides, then each change with the released other side. Says **which side** is wrong. It has about 25 minutes, and 12 for a later iteration, which tries only what failed and what changed; what it left out is in its report. |
 | `publish` | Publisher | Opens the two draft pull requests, each with a link to the other and which one to release first. |
 
 When only one side is needed, the other one is skipped – and the harness of that side alone would do.
@@ -104,6 +104,6 @@ agents/<name>/                   each agent (SKILL.md + agent.json)
 tools/harness-run.ts             starts a run of another harness, follows it, continues earlier work
 tools/deploy-ui-extension.sh     builds a checkout of the UI and loads it into the test Rancher
 tools/deploy-ai-agent.sh         runs a checkout of the AI agent in it, with llm-mock as its model
-tools/ai-agent-chat.ts           talks to it as the UI does, and controls llm-mock's answers
+tools/ai-agent-chat.ts           talks to it as the UI does – one conversation, or a file of them – and controls llm-mock's answers
 mcp/mcp.json                     MCP servers: Playwright (headless; the browser sidecar's Chrome in a cluster)
 ```

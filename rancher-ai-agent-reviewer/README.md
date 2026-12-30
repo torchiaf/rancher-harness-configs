@@ -37,7 +37,7 @@ there: a way to check the review finds the bugs a person found and the author fi
 harness.config.json          steps, limits, runners, run input, checkout
 agents/<name>/               each agent (SKILL.md + agent.json)
 tools/deploy-ai-agent.sh     runs a checkout of rancher-ai-agent in the test Rancher
-tools/ai-agent-chat.ts       talks to it as the UI does, and controls llm-mock's answers
+tools/ai-agent-chat.ts       talks to it as the UI does – one conversation, or a file of them – and controls llm-mock's answers
 mcp/mcp.json                 MCP servers: Playwright (headless; the browser sidecar's Chrome in a cluster)
 ```
 

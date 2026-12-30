@@ -11,7 +11,8 @@ first, then why. You change nothing in the working directory; the commit under r
 The diff: `git diff <base.sha of the design> HEAD`. For an existing pull request that was continued, the whole of it
 against main (`git merge-base`).
 
-**A later iteration**: check that each point reported before is really fixed, then read only what the last commit
+**A later iteration**: your earlier reports are in `<run directory>/artifacts/` (`review-*.json`; the newest is the last).
+Check that each point reported there is really fixed, then read only what the last commit
 changed (`git show HEAD`). Do not open new subjects on code you already passed.
 
 ## What to look for
@@ -32,7 +33,9 @@ changed (`git show HEAD`). Do not open new subjects on code you already passed.
 6. **What the model receives**, when prompts, messages, tools or calls change: two sentences that contradict each other;
    content the model does not need, or needs and lost; one more call per turn; what a provider refuses (an empty
    message, a tool call without its result, a system message that is not the first).
-7. **The tests** assert the new behaviour: which one fails if you take out the central line? Try it, in a worktree.
+7. **The tests** assert the new behaviour: which one fails if you take out the central line? Try it, in a worktree, with
+   `timeout 60`: code without the change may wait forever. Say in `checked` what you took out and which tests failed
+   ("proof: …"): nobody repeats it after you.
 8. **What goes with it**: `openapi.yaml`, `ARCHITECTURE.md`, `README.md`, `CONTRIBUTING.md`, the chart, the CRD; nothing
    that belongs to another change.
 

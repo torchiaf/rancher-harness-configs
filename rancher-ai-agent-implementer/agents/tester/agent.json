@@ -3,7 +3,7 @@
   "title": "Tester",
   "icon": "🧪",
   "rancherIcon": "flask",
-  "description": "Runs the unit and integration tests, proves the new ones fail without the change, then installs the changed AI agent in the test Rancher – its chart, its code, the MCP server, the UI extension – and talks to it: each criterion in each mode it reaches, and what the change could break. Failures go back to be fixed; once everything passes, it keeps the conversations, and a recording of what shows in the chat, for the pull request.",
+  "description": "Runs the unit and integration tests, then installs the changed AI agent in the test Rancher – its chart, its code, the MCP server, the UI extension – and talks to it: once in each mode the change reaches, what the tests cannot show, and what it could break – in about 15 minutes, less for a later iteration. Failures go back to be fixed; once everything passes, it keeps the conversations, and a recording of what shows in the chat, for the pull request.",
   "args": {
     "rerunEnabled": true
   },
