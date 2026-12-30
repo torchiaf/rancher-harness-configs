@@ -24,7 +24,7 @@ bundled `harness-run.ts` (path under *Bundled tools*); its state file is `<run d
    ```bash
    node <harness-run.ts> start --url "$AI_AGENT_IMPLEMENTER_URL" --state STATE --key KEY --expect rancher-ai-agent-implementer \
      --brief <sides.agent.brief> --contract <contract.file> \
-     --input issue=<issue.url of the brief> --input pullRequest=no --off issue
+     --input issue=<issue.url of the brief> --input pullRequest=n/a --off issue
    ```
 
    With a developer prompt in this run, add `--note "<it>"`; what the user wrote to you in the chat of this run goes there

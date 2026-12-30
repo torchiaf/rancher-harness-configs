@@ -39,8 +39,8 @@ turned off also turns off the steps that `require` it: `rancher` requires `test`
 (`designLinks`) and a **Jira ticket** (`jira`); every agent gets all of them.
 
 Another harness can do the analysis and hand it over, as [rancher-ai-assistant-implementer](../rancher-ai-assistant-implementer)
-does: with the optional inputs `brief` (the issue brief; turn the `issue` step off with it) and `pullRequest` = `no` (push the
-branch, open no pull request).
+does: with two inputs for sub-runs only, which are not in the New-run form: `brief` (the issue brief; turn the `issue` step off with
+it) and `pullRequest` = `n/a` (push the branch, open no pull request).
 
 ```text
 harness.config.json                   steps, loop, limits, runners, run inputs, checkout

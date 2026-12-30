@@ -224,14 +224,16 @@
       "key": "brief",
       "label": "Issue brief",
       "type": "text",
+      "form": false,
       "help": "For a harness that calls this one: the analysis of the issue, when it was already done. Turn the issue step off with it."
     },
     {
       "key": "pullRequest",
       "label": "Pull request",
       "type": "text",
-      "placeholder": "no",
-      "help": "\"no\": only push the branch to the fork, and report the pull request it would open. Empty: open it."
+      "form": false,
+      "placeholder": "n/a",
+      "help": "\"n/a\": somebody else opens it. Only push the branch to the fork, and report the pull request it would open. Empty: open it."
     }
   ],
   "install": {

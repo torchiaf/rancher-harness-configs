@@ -80,7 +80,7 @@ screenshot shows the screenshot inline instead. No `media`, or an upload fails: 
 
 ## Only the branch
 
-When the run input `pullRequest` is `no`, somebody else opens the pull request: do all of the above – the checks, the
+When the run input `pullRequest` is `n/a` (or `no`), somebody else opens the pull request: do all of the above – the checks, the
 push, the recordings – but open no pull request and comment on none. Report `"pullRequest": null` (or the existing one
 that was continued) and what you would have opened: `"proposedPullRequest": { "title": "…", "body": "…" }`.
 

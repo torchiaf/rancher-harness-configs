@@ -48,7 +48,7 @@ When only one side is needed, the other one is skipped – and the harness of th
   the run's folder.
 - **They meet in the joint test.** What does not work goes back to the Coordinator, which decides from the contract which side has
   to change. Only that one runs again, on top of its branch; the other is kept. Up to 3 times.
-- **No pull request before both work.** The two harnesses only push their branches to your forks (`pullRequest: no`). An existing pull
+- **No pull request before both work.** The two harnesses only push their branches to your forks (`pullRequest: n/a`). An existing pull
   request that is continued gets the new commits earlier.
 
 ## Run it

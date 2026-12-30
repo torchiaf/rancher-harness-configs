@@ -24,7 +24,7 @@ What to do is in the upstream artifacts: `sides.ui`, with its `action` and `brie
    ```bash
    node <harness-run.ts> start --url "$UI_IMPLEMENTER_URL" --state STATE --key KEY --expect rancher-ai-ui-implementer \
      --brief <sides.ui.brief> --contract <contract.file> \
-     --input issue=<issue.url of the brief> --input pullRequest=no --off issue --off jira
+     --input issue=<issue.url of the brief> --input pullRequest=n/a --off issue --off jira
    ```
 
    With `designLinks` in the brief, add `--input designLinks=<url>` for each; without any, add `--off design`. With a
