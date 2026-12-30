@@ -51,6 +51,9 @@ business:
   What the user sees in each, and that neither breaks. If one side must be released first, which, and why.
 - **What stays as it is**, where a reader might think it changes.
 
+Say each thing once: every agent of both sides reads all of it. One full example; for each other case, the frames that differ and where
+they go. Never leave out something a side needs to make it shorter.
+
 The simplest contract wins: an event that exists over a new one, a field over an event, nothing at all when one side can
 do it alone. No version number, flag or negotiation in the protocol unless a criterion cannot be met without. Real
 alternatives that the user would see differently: ask them when you can; otherwise choose, and list them in
