@@ -25,10 +25,10 @@ What to do is in the upstream artifacts: `sides.ui`, with its `action` and `brie
    node <harness-run.ts> start --url "$UI_IMPLEMENTER_URL" --state STATE --key KEY --expect rancher-ai-ui-implementer \
      --brief <sides.ui.brief> --contract <contract.file> \
      --input issue=<issue.url of the brief> --input pullRequest=n/a --off issue --off jira \
-     --on implement --on publish --steps "$UI_IMPLEMENTER_STEPS"
+     --steps "$UI_IMPLEMENTER_STEPS"
    ```
 
-   With `designLinks` in the brief, add `--input designLinks=<url>` for each; without any, add `--off design`. With a
+   With `designLinks` in the brief, add `--input designLinks=<url>` for each. With a
    developer prompt in this run, add `--note "<it>"`; what the user wrote to you in the chat of this run goes there too.
    When this prompt says that the agents of the run you start may ask questions, add `--questions`. It is safe to repeat,
    and goes on from an earlier run by itself.
@@ -66,9 +66,14 @@ What to do is in the upstream artifacts: `sides.ui`, with its `action` and `brie
 What the run says, as it says it. Whether its work is good is what the joint test finds out: do not check its code, its tests
 or the harness itself.
 
-- **It passed, with a `branch`**: `"result": "passed"`.
-- **It passed, without a `branch`**: it pushed nothing, so there is nothing to test. `blocked`: say to turn on the
-  `publish` step in that harness, or what its result says about it.
+- **It passed, with a `branch`**: `"result": "passed"`. Its tests were off (`test` is `skipped` in the result): say so in `summary`, and
+  copy into `failures` the blocking findings that its result names.
+- **`implement` was off in that run** (`start` said so, and it is `skipped` in the result): it wrote and pushed nothing, and tested
+  the pull request as it is. `"implemented": false`, with the result of its tests, and as `branch` the `existingPullRequest` of the
+  brief: `pushedTo` is its `headRepo`, `branch` its `headBranch`, `pullRequest` its `number` and `url`, `commit`
+  the one the tests name, else its `headSha`. `null` when there is none: the main of that side is used.
+- **It passed, without a `branch`**: it pushed nothing, so there is nothing to test. `blocked`: say what its
+  result says about it, or that its `publish` step was off, and to turn it on under *Its agents* in the settings of this agent.
 - **It failed or was cancelled**: `"status": "done"` with `"result": "failed"` and a `reason`: which step, and why, in its
   own words. Never `failed` or `error` as the `status`: that would do your step again, and this is an answer.
 - **The harness does not answer, runs something else, or refuses the run**: `blocked`, with the exact error and the
@@ -81,6 +86,7 @@ or the harness itself.
   "status": "done",
   "summary": "Run 20261229-160102-1a2b passed: <what it did>",
   "result": "passed|failed",
+  "implemented": true,
   "reason": null,
   "run": { "id": "20261229-160102-1a2b", "file": "<run directory>/subruns/ui-…-result.json" },
   "branch": { "pushedTo": "<owner>/rancher-ai-ui", "branch": "harness/382-…", "commit": "3f7c471", "pullRequest": null },

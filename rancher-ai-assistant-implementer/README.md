@@ -31,10 +31,30 @@ issue ─► plan ──┤                            ├─► rancher ─► 
 
 When only one side is needed, the other one is skipped – and the harness of that side alone would do.
 
+### On top of existing pull requests
+
+An open pull request of the issue is continued: its side pushes new commits to its branch. To leave it as it is, turn that side
+off in the *Agents* list of **New run** (`enabled` in the API):
+
+| Turned on | What the run does |
+|---|---|
+| both sides | writes both |
+| `agent` only | writes the AI agent, to fit the UI of the open pull request – or the UI's main, when there is none |
+| `ui` only | the same, the other way round |
+| none | writes no code: tests the latest commits of the two open pull requests together |
+
+A side that is turned off is not looked at on its own: its pull request is only tried in the joint test. To have it reviewed and
+tested by its harness too, with no new code, leave the side on and turn off its *Implementer*: **Agents** page, the settings of
+that side, *Its agents* (`UI_IMPLEMENTER_STEPS`, `AI_AGENT_IMPLEMENTER_STEPS`).
+
+Name the pull requests in the prompt of the run when there are several. What does not work in a side that writes no code ends the run,
+with what was found: nobody changes that code. At the end the pull requests are linked, with how they were tested; turn `pull-requests`
+off too to leave them untouched.
+
 ## How the two sides stay in step
 
-- **The issue is analysed once.** The runs of the two harnesses start with their own analysis turned off (`enabled: { "issue": false }`)
-  and get its result as their `brief` input. The steps that know their repository – the design of the AI agent's change, the Figma
+- **The issue is analysed once.** The runs of the two harnesses start with their own analysis turned off, unless you turn it on,
+  and get this one as their `brief` input. The steps that know their repository – the design of the AI agent's change, the Figma
   designs and the components of the UI – still run there.
 - **The contract comes before the code.** Both sides get the same file, byte for byte, and build their tests on its examples. Neither
   can change it: one that cannot follow it stops and says why, and the Coordinator writes the next version.
@@ -91,7 +111,7 @@ whole run of its own. The dashboards of the two harnesses show theirs as they go
 |---|---|---|
 | `UI_IMPLEMENTER_URL` | Rancher AI UI Implementer | Required: base URL of the harness with `rancher-ai-ui-implementer`. In a cluster, its Service. |
 | `AI_AGENT_IMPLEMENTER_URL` | Rancher AI Agent Implementer | Required: the same for `rancher-ai-agent-implementer`. |
-| `UI_IMPLEMENTER_STEPS`, `AI_AGENT_IMPLEMENTER_STEPS` | Rancher AI UI Implementer, Rancher AI Agent Implementer | Optional: which agents of that harness run, over its own settings. A list to choose from on the **Agents** page; elsewhere `<step>=on` or `<step>=off`, separated by commas, e.g. `components=on, deploy=off`. Always off: `issue`, `jira`, and `design` when there are no Figma links. Always on: `implement` and `publish`, also when they are off in that harness's own settings. |
+| `UI_IMPLEMENTER_STEPS`, `AI_AGENT_IMPLEMENTER_STEPS` | Rancher AI UI Implementer, Rancher AI Agent Implementer | Optional: which agents of that harness run, over its own settings. A list to choose from on the **Agents** page; elsewhere `<step>=on` or `<step>=off`, separated by commas, e.g. `components=on, deploy=off`. Every agent can be chosen; `issue` and `jira` are off unless you turn them on, because the analysis is done here. `implement=off`: that harness writes nothing, and reviews and tests the open pull request as it is. `test=off`: its branch is pushed untested, and tried in the joint test only. `publish=off`: what it writes is not pushed, so the run stops before the joint test. |
 | `GH_TOKEN` | Copilot runner, `gh` | Must be able to read the public repositories of the rancher organization. |
 | `PUSH_TOKEN` | Pull Requests | Opens and edits the pull requests: a token of the owner of the forks (classic, `public_repo`). Empty: the existing `gh` login. |
 | `TEST_USERNAME`, `TEST_PASSWORD` | Test Rancher, Tester | Required: the admin login the test Rancher gets. |

@@ -137,9 +137,6 @@
         "design",
         "components",
         "implement"
-      ],
-      "requires": [
-        "implement"
       ]
     },
     {

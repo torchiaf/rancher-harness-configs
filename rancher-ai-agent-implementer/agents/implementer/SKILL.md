@@ -23,6 +23,10 @@ Never commit to `main`; never push; never rewrite history (`--amend`, `rebase`, 
 - **`harness/<issue number>-<slug>` already exists** (an earlier run): check it out and go on from it.
 - **Otherwise**: `git checkout -b harness/<issue number>-<slug> <base.sha of the design>`.
 
+No design in your inputs (that step was skipped): `base.sha` is the latest main, `git fetch -q
+https://github.com/rancher/rancher-ai-agent.git main && git rev-parse FETCH_HEAD`. Find the cause and the simplest solution yourself,
+in each mode it reaches, and say in `notes` what you chose.
+
 On later iterations you are already on it.
 
 ## 2. The test first

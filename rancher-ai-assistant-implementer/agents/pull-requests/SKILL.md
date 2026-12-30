@@ -18,11 +18,14 @@ never print it, log it or write it to a file.
   `rancher/rancher-ai-agent`, and the branch is still at the commit that was tested (`tested`): `gh api
   "repos/<pushedTo>/commits/<branch>" --jq .sha`. Otherwise `blocked`, with what you found.
 
+- **A side that was turned off for this run** (`"disabled": true`) has no `branch`: with an `existingPullRequest` in the analysis,
+  that is its pull request, and its head must be the commit that was tested. Without one, it has no change, and no pull request.
+
 ## 2. Open or update them
 
 The one to release first (`contract.releaseFirst`) is opened first. `any`: the AI agent.
 
-- **One is already open** for the branch (the side's `branch.pullRequest`, or `gh pr list -R <repo> --head <branch> --state open
+- **One is already open** for the branch (the side's `branch.pullRequest`, the one of a side that was turned off, or `gh pr list -R <repo> --head <branch> --state open
   --json number,url,headRepositoryOwner`): keep it, with its title and its draft or ready state.
   - **Its description has to change** – the issue, a criterion or the developer prompt asks for it: edit it (`gh pr view <number>
     -R <repo> --json body --jq .body`, then `gh pr edit <number> -R <repo> --body-file <file>`). Start from its text, not from
@@ -59,7 +62,7 @@ fails the publish: say it in `summary`.
 
 - `Fixes <issue URL>` only in the pull request that completes the issue – for one that needs both, the one released last.
   The other says `Part of <issue URL>`.
-- One side only: one pull request, without the section.
+- One side only: one pull request, without the section. It was tested with the main of the other: say it with the tests.
 - No tokens, addresses of the test Rancher, or paths of this machine.
 
 Never mark them ready, merge, request reviewers, or comment on the issues.

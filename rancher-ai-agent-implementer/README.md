@@ -26,6 +26,9 @@ issue ─► design ─┬─► implement ─► review ─► test ─► publ
 What the review and the tests report goes back to `implement`, up to 3 times. Only a change that passed is published. The
 fast checks come first: when they fail, or the review found something to fix, the test Rancher is not used at all.
 
+With `implement` turned off for a run, `publish` is off too, and the review and the tests take the open pull request of the issue as
+it is, when there is one.
+
 Another harness can do the analysis and hand it over, as [rancher-ai-assistant-implementer](../rancher-ai-assistant-implementer)
 does: with two inputs for sub-runs only, which are not in the New-run form: `brief` (the issue brief; turn the `issue` step off with
 it) and `pullRequest` = `n/a` (push the branch, open no pull request).

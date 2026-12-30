@@ -23,6 +23,15 @@ the same for `rancher-ai-agent` as `agent`.
 - **What the UI does with it**: `ui/pkg/rancher-ai-ui/types.ts`, `composables/useChatMessageComposable.ts`,
   `store/chat.ts`, `handlers/`, and what it sends back.
 
+**A side may be turned off for this run**: `steps.ui.disabled` or `steps.agent.disabled` is `true` in `<run
+directory>/state.json`. Nobody writes it: its open pull request is taken as it is, or its main when there is none. What its code sends
+and expects today is then fixed, and the contract is what that code does: the other side fits to it. It needs no brief, and
+its `action` is `none`. When it cannot meet a criterion as it is, and the other side cannot do it alone: say so in `summary`,
+and go on with the rest. Both are turned off: the contract is what the two do now, for the joint test to check.
+
+**A pull request that already does its part** (`done` in the analysis): the contract is what its code sends and expects, not a
+better idea. It may be tested as it is, with nobody to change it.
+
 Trace the flow of each criterion that needs both sides through the two code bases as it is today, event by event.
 
 ## 2. The contract
@@ -83,6 +92,8 @@ directory>/subruns/`. For each failure decide, from the contract:
 - **The run of one side failed**: read why. A contract or a brief it could not follow: correct it. A failure of its own
   that another attempt could solve: `fixes`, with what it was missing. Something only a person can solve – a missing
   setting, a harness that is not reachable, a push that was refused: `blocked`, with what to do.
+- **It is in a side that is turned off** (`turnedOff` in the failure): nobody will change it. Unless the other side can
+  solve it alone: `blocked`, with what is wrong there, where in its code, and what would solve it.
 - **The same failure a second time**: another attempt will not help. `blocked`, with what you found.
 
 Each side is then `run` (it has something to do: rewrite its brief, complete, with `fixes`), or `keep` (its change stays
@@ -105,4 +116,4 @@ as it is).
 }
 ```
 
-`none`: that side is not needed. `criterion` is the id in the analysis. Paths are absolute.
+`none`: that side is not needed, or turned off. `criterion` is the id in the analysis. Paths are absolute.

@@ -4,7 +4,7 @@
   "title": "Rancher AI Agent Implementer",
   "icon": "🤖",
   "rancherIcon": "ai",
-  "description": "Has the AI agent side written by its own harness: starts a run there with the brief and the contract, its issue analysis turned off, follows it to the end and brings back the tested branch. No pull request is opened yet.",
+  "description": "Has the AI agent side written by its own harness: starts a run there with the brief and the contract, the issue already analysed, follows it to the end and brings back the tested branch. No pull request is opened yet.",
   "args": {
     "rerunEnabled": true
   },
@@ -20,12 +20,10 @@
       "label": "Its agents",
       "type": "steps",
       "harness": "AI_AGENT_IMPLEMENTER_URL",
-      "fixed": {
-        "issue": false,
-        "implement": true,
-        "publish": true
+      "defaults": {
+        "issue": false
       },
-      "help": "Which agents of that harness run for this one; the others stay as they are set there."
+      "help": "Which agents of that harness run when this one starts it. Implementer off: no new code, its open pull request is reviewed and tested as it is. Publisher off: new code is not pushed, so it cannot be tested with the other side."
     }
   ],
   "mcp": [],

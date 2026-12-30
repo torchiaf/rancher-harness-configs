@@ -24,6 +24,16 @@ tried is still to be tried.
 
 - **A change with `"result": "failed"`**: report `fail` at once, with one failure per reason it gives (`kind: "side"`, its
   `side`, the reason and its `failures`, whole: whoever decides sees only your list).
+- **A change with `"result": "passed"` and `failures`**: its own tests were off, and its code review found these. Try each one that a user
+  can see in §3, with the entries of `together`; it is a failure only when it happens.
+- **A side that is turned off for this run** (`"disabled": true`) is tested as it is, and nobody changes it. When the analysis
+  has an `existingPullRequest` for it, that is the change: `headRepo` is its `<pushedTo>` below, `headBranch` its `<branch>`,
+  and what is there now its commit. Its own checks are those of the pull request: `gh pr checks <number> -R <repository>`. Without
+  one, its latest main, as in the next point. A failure of that side has `"turnedOff": true`.
+- **A side that wrote no code** (`"implemented": false`): its `branch` is a pull request as it is, and nobody changes it either. Its
+  failures have `"turnedOff": true` too. Without a `branch`, its latest main.
+- **Nothing was written, and neither side has an open pull request**: `blocked`, there is no change to test. Say to name the pull
+  requests in the prompt of the run.
 - **A side that is not needed** (`skipped`): its latest main takes its place below – `rancher/rancher-ai-ui` or
   `rancher/rancher-ai-agent`, branch `main`.
 - **Is the test Rancher up?**
@@ -158,7 +168,7 @@ failure.
   "tested": { "ui": "<fork>@<commit>", "agent": "<fork>@<commit>" },
   "checks": { "sides": "pass", "together": "fail", "newUiOldAgent": "pass", "oldUiNewAgent": "pass" },
   "criteria": [{ "id": 1, "status": "pass|fail|later", "by": ["browser: supervisor"] }],
-  "failures": [{ "side": "ui|agent|contract", "kind": "side|together|mixed", "criterion": 1, "message": "What was done, what the user saw, what was expected", "evidence": "What was sent, and the contract's sentence", "hint": "Where to look" }],
+  "failures": [{ "side": "ui|agent|contract", "turnedOff": false, "kind": "side|together|mixed", "criterion": 1, "message": "What was done, what the user saw, what was expected", "evidence": "What was sent, and the contract's sentence", "hint": "Where to look" }],
   "notTried": [],
   "evidence": [{ "criterion": 1, "caption": "…", "file": "…" }],
   "media": [{ "caption": "…", "gif": "…", "webm": "…" }],

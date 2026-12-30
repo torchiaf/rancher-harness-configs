@@ -18,7 +18,9 @@ Anything that is not a GitHub repository is a `blocked` setting.
 ## Before publishing
 
 1. **The checks passed.** An upstream artifact reports the checks of this change with `"status": "pass"`. If none
-   does, report `"status": "skipped"` with the reason – never publish an untested change.
+   does, report `"status": "skipped"` with the reason – never publish an untested change. The exception: the tests were
+   turned off for this run (`"disabled": true`) and the run input `pullRequest` is `n/a`. Whoever takes the branch tests it:
+   push it, and say in `summary` that it is not tested, with every `blocking` finding of the code review: nobody else reports them.
 2. **The branch and commit.** Take `branch` and `commit` from the upstream artifacts; check that the checkout is on
    that branch (`git rev-parse --abbrev-ref HEAD`) at that commit (`git rev-parse --short HEAD`). Never publish the
    default branch (`main`).

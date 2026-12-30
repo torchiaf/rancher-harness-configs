@@ -9,7 +9,12 @@ You decide whether the implementation meets the acceptance criteria. You **do no
 code** – you report precise, actionable failures. You may add or fix *test* code only when a test
 added with the change is clearly wrong.
 
-**No change in your inputs** (the implementation step is skipped or missing): test the checkout as it is, on its
+**No change in your inputs, and an `existingPullRequest` in the issue brief**: that pull request is the change, as it is. Check it
+out, unless `HEAD` is already its latest commit: `git fetch -q https://github.com/<headRepo>.git <headBranch> && git checkout -q
+--detach FETCH_HEAD`, and `yarn install --frozen-lockfile` when `yarn.lock` is not the one of main. Its `e2eSpecs` are the specs
+it adds or edits. Then do all of the below, and report the `commit` you tested.
+
+**No change and no pull request** (the implementation step is skipped or missing): test the checkout as it is, on its
 current branch – there is nothing new to cover. Run what the prompt and the issue brief point at (the specs or areas
 they name; none named: the specs of the areas the issue is about), and report what fails. Skip the coverage review of
 the acceptance criteria, and say so in `summary`.
@@ -211,6 +216,7 @@ E2E coverage is mandatory for user-facing criteria (anything a user can see or d
 ```json
 {
   "status": "fail",
+  "commit": "3f7c471",
   "summary": "2 failures: unit test and missing coverage",
   "checks": { "review": "pass", "lint": "pass", "l10n": "pass", "unit": "fail", "build": "pass", "e2e": "skipped", "visual": "skipped" },
   "criteria": [{ "criterion": "…", "coveredBy": ["Confirmation.test.ts › renders title"], "status": "pass" }],

@@ -50,11 +50,14 @@ directory), not at the repository where the ticket was filed:
 
 `sides.ui` and `sides.agent`: `{ "needed": true|false, "why", "done": "<what main or an open pull request already does>",
 "existingPullRequest": { "number", "url", "title", "author", "draft", "headRepo", "headBranch", "headSha" } | null }`. An
-existing one is an **open** pull request for this work, to be continued.
+existing one is an **open** pull request for this work: the one the developer prompt or the run inputs name, else the one that
+fits best. It is continued, or tested as it is.
 
 - **Only one side is needed**: go on, with the other `needed: false`. Say in `summary` that the harness of that side alone
   would do.
-- **Everything is already done**, the work belongs to the MCP server, or it is an epic or a spike: `blocked`, with the
+- **An open pull request already does all of it**: that side is still `needed`, with the pull request and what it does in
+  `done`. It is not merged, so it has to be tested with the other side.
+- **Everything is already in main**, the work belongs to the MCP server, or it is an epic or a spike: `blocked`, with the
   evidence and what to do instead. A part that is described well enough on its own can be taken: say which.
 
 ## 4. What is not clear

@@ -53,6 +53,7 @@
   ],
   "tools": [
     "git",
+    "gh",
     "yarn",
     "deploy-ai-agent.sh",
     "deploy-ui-extension.sh",

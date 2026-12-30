@@ -17,14 +17,14 @@
  *   - one with the same work order that is still running, or passed with the same --steps: nothing is started, `wait`
  *     follows that one.
  * Only a new run takes --steps: one that is still running, or starts again, keeps those it was started with.
+ * With `implement` turned off nobody can fix what the tests find, so the run tests once.
  * It is safe to repeat: the same --key and work order never start a second run.
  *   --brief <file>       the issue brief of this side
  *   --contract <file>    what the two sides agreed on. Both go to the run as its `brief` input, as they are
  *   --note <text>        what the developer asked for, added to them
  *   --input <key=value>  another run input (repeat it for lists)
  *   --steps <list>       steps to turn on or off, over that harness's own settings: "components=on, deploy=off"
- *   --on <step>          a step to turn on (repeat it), whatever --steps and that harness's settings say
- *   --off <step>         a step to turn off, in the same way. One that harness does not have is ignored, for both
+ *   --off <step>         a step that is off unless --steps turns it on (repeat it); one that harness does not have is ignored
  *   --expect <name>      fail when the harness at --url runs another configuration
  *   --questions          its agents may ask questions: `wait` returns them, `answer` answers. They never reach the user
  *
@@ -50,7 +50,7 @@ const RETRY_MS = { start: 30_000, other: 5 * 60_000 };
 const ENDED = ['passed', 'failed', 'cancelled'];
 /** What a run is told before its brief. */
 const INTRO = `This is the issue brief of this run, as JSON, and the contract with the other side of the change. The issue was already
-analysed and that step is turned off: wherever you look for the issue brief in the upstream artifacts, use this one.
+analysed: wherever you look for the issue brief in the upstream artifacts, use this one, also when there is another.
 \`fixes\`, when there are any, come first: a joint test found them.
 
 The other side is being written at the same time, from the same contract. **The contract is fixed**: do exactly what it says,
@@ -73,7 +73,6 @@ const { values, positionals: [command] } = parseArgs({
     contract:  { type: 'string' },
     note:      { type: 'string' },
     input:     { type: 'string', multiple: true, default: [] },
-    on:        { type: 'string', multiple: true, default: [] },
     off:       { type: 'string', multiple: true, default: [] },
     steps:     { type: 'string', default: '' },
     expect:    { type: 'string' },
@@ -189,7 +188,7 @@ function branchOf({ outputs, status }: Result): Branch | null {
   } : null;
 }
 
-/** The steps to turn on or off: `--steps`, then `--on` and `--off`. Throws on one that harness does not have: a typing mistake. */
+/** The steps to turn on or off: `--off`, then `--steps`, which wins. Throws on one that harness does not have: a typing mistake. */
 function switches(known: string[]): Record<string, boolean> {
   const chosen = values.steps.split(/[\s,]+/).filter(Boolean).map((item): [string, boolean] => {
     const [, step, value] = item.match(/^([\w-]+)=(on|off)$/) || [];
@@ -201,12 +200,9 @@ function switches(known: string[]): Record<string, boolean> {
     return [step, value === 'on'];
   });
 
-  const always = (steps: string[], on: boolean) => Object.fromEntries(steps.filter((s) => known.includes(s)).map((s) => [s, on]));
-
   return {
-    ...Object.fromEntries(chosen),
-    ...always(values.on, true),
-    ...always(values.off, false)
+    ...Object.fromEntries(values.off.filter((s) => known.includes(s)).map((s) => [s, false])),
+    ...Object.fromEntries(chosen)
   };
 }
 
@@ -218,12 +214,13 @@ async function start(): Promise<void> {
   if (known) {
     return console.log(`already started: run ${ known.id }`);
   }
-  const config = await call<{ name: string; steps: { id: string }[] }>('GET', '/config');
+  const config = await call<{ name: string; steps: { id: string }[]; enabled?: Record<string, boolean> }>('GET', '/config');
 
   if (values.expect && config.name !== values.expect) {
     throw new Error(`the harness at ${ required('url') } runs "${ config.name }", not "${ values.expect }": check the URL`);
   }
   const enabled = switches(config.steps.map((s) => s.id));
+  const writes = enabled.implement ?? config.enabled?.implement ?? true;
   const brief = [
     INTRO,
     ...(values.note ? [`What the developer asked for this change:\n\n${ values.note }`] : []),
@@ -302,7 +299,8 @@ async function start(): Promise<void> {
       }, null, 2) }\n\`\`\`` : brief) + asking
     },
     enabled,
-    interruptMode
+    interruptMode,
+    ...(writes ? {} : { maxIterations: 1 })
   }, { 'idempotency-key': createHash('sha256').update(`${ path.resolve(required('state')) } ${ key } ${ order }`).digest('hex') });
 
   state.runs.push({
@@ -315,6 +313,9 @@ async function start(): Promise<void> {
   save(state);
   console.log(`started run ${ id }${ pushed ? `, continuing ${ pushed.branch } of ${ pushed.pushedTo }` : '' }`);
   console.log(`steps turned on or off: ${ Object.entries(enabled).map(([s, on]) => `${ s }=${ on ? 'on' : 'off' }`).join(', ') || 'none' }`);
+  if (!writes) {
+    console.log('implement is off: it writes no code, and tests what is there');
+  }
 }
 
 interface Progress { status: string; cursor: string; changes: { title: string; status: string; iteration: number; summary?: string; error?: string; at: string }[]; questions: { id: string; title: string; question: string; options?: string[] }[] }

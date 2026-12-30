@@ -126,9 +126,6 @@
         "issue",
         "design",
         "implement"
-      ],
-      "requires": [
-        "implement"
       ]
     },
     {

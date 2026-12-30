@@ -12,6 +12,10 @@ The diff: `git fetch -q https://github.com/rancher/rancher-ai-ui.git main && git
 HEAD`. For an existing pull request that was continued, that is the whole of it. Then read the files around it: most
 bugs here are in the code that the diff does not show.
 
+**No change in your inputs** (that step was skipped): with an `existingPullRequest` in the issue brief, review it as it is:
+`git fetch -q https://github.com/<headRepo>.git <headBranch> && git checkout -q --detach FETCH_HEAD` first. Without one,
+`skipped`: there is nothing to review.
+
 **A later iteration**: your earlier reports are in `<run directory>/artifacts/` (`review-*.json`; the newest is the
 last). Check that each point reported there is really fixed – or that the change's `notes` prove it wrong,
 then drop it – and read only what the last commit changed (`git show HEAD`). Do not open new subjects on code you already

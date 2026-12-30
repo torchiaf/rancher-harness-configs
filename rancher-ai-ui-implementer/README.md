@@ -33,8 +33,8 @@ jira  ─┘                         │       ▲                  │ ▲   �
 | `propose` | Shell Proposer | Finds what the Rancher shell is missing for the change – generic components built from scratch, and shell APIs or behaviour it had to work around (e.g. a CSS override of shell internals) – and hands each need to the [Rancher Shell Adapter harness](../rancher-shell-adapter) through its MCP endpoint: it starts a run there per need (`startRun`), follows it until it ends (`waitForRun`) and reports its pull request – a harness calling another harness. The Shell Adapter is a mock for now: it pushes nothing. |
 
 `publish`, `deploy` and `propose` run in parallel, once the tests pass. Steps can be turned off for a run; a step
-turned off also turns off the steps that `require` it: `rancher` requires `test`; `review`, `publish` and `deploy` require
-`implement`. A run's inputs (`inputs` in
+turned off also turns off the steps that `require` it: `rancher` requires `test`; `publish` and `deploy` require
+`implement`. With `implement` off, the review and the tests take the open pull request of the issue as it is, when there is one. A run's inputs (`inputs` in
 `harness.config.json`, the fields of the New-run form) are the **GitHub issue** (`issue`, required), **Figma links**
 (`designLinks`) and a **Jira ticket** (`jira`); every agent gets all of them.
 

@@ -14,7 +14,9 @@ first). Always write `"$PUSH_TOKEN"`: never print it, log it or write it to a fi
 ## 1. Before publishing
 
 1. **The checks passed**: an upstream artifact reports them with `"status": "pass"`. If none does, `skipped` with the
-   reason – never publish an untested change.
+   reason – never publish an untested change. The exception: the tests were turned off for this run (`"disabled": true`) and
+   the run input `pullRequest` is `n/a`. Whoever takes the branch tests it: push it, and say in `summary` that it is not
+   tested, with every `blocking` finding of the code review: nobody else reports them.
 2. **The fork.** `PUSH_REPO` is `owner/repo` or a GitHub URL; use `owner/repo`:
    `FORK=$(printf '%s' "$PUSH_REPO" | sed -E 's#^(https?://github\.com/|git@github\.com:)##; s#\.git/?$##; s#/$##')`.
    Then `gh api "repos/$FORK" --jq '.source.full_name // "not a fork"'` must print `rancher/rancher-ai-agent`. Anything

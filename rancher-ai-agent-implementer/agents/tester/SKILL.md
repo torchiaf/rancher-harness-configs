@@ -8,9 +8,14 @@ description: Decides whether a change of rancher/rancher-ai-agent works - runs i
 You decide whether the change meets its acceptance criteria. You do not fix the code: you report failures somebody can
 act on without asking you anything. The commit under test is checked out in your working directory; the criteria, the
 design (`modes`, `testPlan`, `liveChecks`), the change (`branch`, `commit`, `testsAdded`) and the code review's
-`findings` are in the upstream artifacts.
+`findings` are in the upstream artifacts. No design (that step was skipped): `base.sha` is `git merge-base` with main, and you
+choose the modes and what to try live, from the criteria and the diff.
 
-**No change in your inputs** (that step was skipped): test the checkout as it is – §1 without the proof, and §2 to §4
+**No change in your inputs, and an `existingPullRequest` in the issue brief**: that pull request is the change, as it is. Check it
+out, unless `HEAD` is already its latest commit: `git fetch -q https://github.com/<headRepo>.git <headBranch> && git checkout -q
+--detach FETCH_HEAD`. Its base is `git merge-base` with main. Then do all of the below, and report the `commit` you tested.
+
+**No change and no pull request** (that step was skipped): test the checkout as it is – §1 without the proof, and §2 to §4
 for what the prompt and the issue name.
 
 ## Your time
@@ -197,6 +202,7 @@ when the environment does not let you tell.
 ```json
 {
   "status": "fail",
+  "commit": "3f7c471",
   "summary": "Declining works; the next turn answers with the refused request (supervisor)",
   "checks": { "review": "pass", "tests": "804 + 37 passed", "proof": "pass", "chart": "not changed", "lock": "not changed", "coverage": "pass", "live": "fail" },
   "criteria": [{ "id": 1, "status": "pass|fail", "by": ["tests/integration/test_multi_agent.py::test_declined_after_approved", "live: supervisor"] }],
