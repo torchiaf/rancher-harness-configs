@@ -21,7 +21,7 @@ issue ─► design ─┬─► implement ─► review ─► test ─► publ
 | `implement` | Implementer | Writes the tests, then the change, and what goes with it (`openapi.yaml`, the chart, the CRD, the documents), on `harness/<issue>-<slug>` – or on the branch of the pull request that is already open. |
 | `review` | Code Reviewer | Reads the change with fresh eyes before it is tested: real bugs, simpler code, forgotten modes, contracts, security, what the model receives, and whether the new tests fail without the change. Only what a user can meet, each point verified. |
 | `test` | Tester | Runs the unit and integration tests. Then installs the changed AI agent in the test Rancher and talks to it over the WebSocket and, when the change shows there, in the UI: about ten conversations – one in each mode the change reaches, what the tests cannot show, what it could break. It has about 15 minutes, and 8 for a later iteration, which tries only what failed and what changed; what it left out is in its report. |
-| `publish` | Publisher | Pushes the branch to your fork (`PUSH_REPO`) and opens a draft pull request that says what changed, how it was tested, and what the UI or the MCP server still need. |
+| `publish` | Publisher | Pushes the branch to your fork (`PUSH_REPO`) and opens a draft pull request that says what changed, how it was tested, with a video when it shows in the chat, and what the UI or the MCP server still need. |
 
 What the review and the tests report goes back to `implement`, up to 3 times. Only a change that passed is published. The
 fast checks come first: when they fail, or the review found something to fix, the test Rancher is not used at all.
@@ -65,7 +65,7 @@ runs only on Rancher Prime, so the Tester's browser sets the Prime flag, as the 
 |---|---|---|
 | `GH_TOKEN` | Copilot runner, `gh` | Must be able to read the public repositories of the rancher organization. |
 | `PUSH_REPO` | Publisher | Required: your fork of `rancher/rancher-ai-agent` (`owner/repo` or its URL). It must be a fork on GitHub, not a copy: the Publisher checks it before it pushes. |
-| `PUSH_TOKEN` | Publisher | Optional: a token with "Contents: write" on the fork that can open pull requests on `rancher/rancher-ai-agent` (a classic token with `public_repo`). Empty: the existing `gh` login. |
+| `PUSH_TOKEN` | Publisher | Optional: a token with "Contents: write" on the fork that can open pull requests on `rancher/rancher-ai-agent` (a classic token with `public_repo`). Empty: the existing `gh` login. To attach the video of the change, its owner needs push access to `rancher/rancher-ai-agent`, and `gh` the option `--attach` (2.108 has it): without them, the pull request has no video. |
 | `TEST_USERNAME`, `TEST_PASSWORD` | Test Rancher, Tester | Required: the admin login the test Rancher gets. |
 | `TEST_RANCHER_NAMESPACE` | Test Rancher | In a cluster: the namespace it runs in, one of the chart's `rbac.namespaces` that no other harness uses. |
 | `TEST_RANCHER_IMAGE` | Test Rancher | Optional: the release line, e.g. `rancher/rancher:v2.15-head`. |

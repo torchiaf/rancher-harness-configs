@@ -27,7 +27,7 @@ issue ─► plan ──┤                            ├─► rancher ─► 
 | `agent` | Rancher AI Agent Implementer | The same with the AI agent harness, in parallel. |
 | `rancher` | Test Rancher | Creates a Rancher, or reuses it when it is up. |
 | `test` | Tester | Installs both branches in it and uses the assistant in the browser: what needs both sides, then each change with the released other side. Says **which side** is wrong. It has about 25 minutes, and 12 for a later iteration, which tries only what failed and what changed; what it left out is in its report. |
-| `pull-requests` | Pull Requests | Pushes no code: `ui` and `agent` pushed their branches, and opened nothing. Once the two work together, opens the two draft pull requests, or updates the ones that are already open, each with a link to the other, which one to release first and how they were tested together. |
+| `pull-requests` | Pull Requests | Pushes no code: `ui` and `agent` pushed their branches, and opened nothing. Once the two work together, opens the two draft pull requests, or updates the ones that are already open, each with a link to the other, which one to release first, how they were tested together and the videos of the test. |
 
 When only one side is needed, the other one is skipped – and the harness of that side alone would do.
 
@@ -113,7 +113,7 @@ whole run of its own. The dashboards of the two harnesses show theirs as they go
 | `AI_AGENT_IMPLEMENTER_URL` | Rancher AI Agent Implementer | Required: the same for `rancher-ai-agent-implementer`. |
 | `UI_IMPLEMENTER_STEPS`, `AI_AGENT_IMPLEMENTER_STEPS` | Rancher AI UI Implementer, Rancher AI Agent Implementer | Optional: which agents of that harness run, over its own settings. A list to choose from on the **Agents** page; elsewhere `<step>=on` or `<step>=off`, separated by commas, e.g. `components=on, deploy=off`. Every agent can be chosen, the built-in `memory` too; `issue` and `jira` are off unless you turn them on, because the analysis is done here. `implement=off`: that harness writes nothing, and reviews and tests the open pull request as it is. `test=off`: its branch is pushed untested, and tried in the joint test only. `publish=off`: what it writes is not pushed, so the run stops before the joint test. |
 | `GH_TOKEN` | Copilot runner, `gh` | Must be able to read the public repositories of the rancher organization. |
-| `PUSH_TOKEN` | Pull Requests | Opens and edits the pull requests: a token of the owner of the forks (classic, `public_repo`). Empty: the existing `gh` login. |
+| `PUSH_TOKEN` | Pull Requests | Opens and edits the pull requests: a token of the owner of the forks (classic, `public_repo`). Empty: the existing `gh` login. To attach the video of the change, its owner needs push access to both repositories, and `gh` the option `--attach` (2.108 has it): without them, the pull request has no video. |
 | `TEST_USERNAME`, `TEST_PASSWORD` | Test Rancher, Tester | Required: the admin login the test Rancher gets. |
 | `TEST_RANCHER_NAMESPACE`, `TEST_RANCHER_IMAGE` | Test Rancher | In a cluster, the namespace it runs in; which Rancher (e.g. `rancher/rancher:v2.15-head`). |
 | `AI_AGENT_LLM_PROVIDER`, `_MODEL`, `_API_KEY`, `_URL`, `_REGION` | Tester | Optional: a real model to also test with. It costs tokens. |

@@ -18,7 +18,7 @@
       "key": "PUSH_TOKEN",
       "label": "GitHub token for the fork",
       "secret": true,
-      "help": "Token with \"Contents: write\" on the fork that can open pull requests on rancher/rancher-ai-agent (a classic token with public_repo). Empty: the agent uses its existing `gh` login."
+      "help": "Token with \"Contents: write\" on the fork that can open pull requests on rancher/rancher-ai-agent (a classic token with public_repo). To attach a video of the change, its owner needs push access to rancher/rancher-ai-agent. Empty: the agent uses its existing `gh` login."
     }
   ],
   "mcp": [],

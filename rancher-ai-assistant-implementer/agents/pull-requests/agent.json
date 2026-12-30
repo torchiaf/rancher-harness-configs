@@ -12,7 +12,7 @@
       "key": "PUSH_TOKEN",
       "label": "GitHub token",
       "secret": true,
-      "help": "Token of the owner of the two forks, that can open and edit pull requests on rancher/rancher-ai-ui and rancher/rancher-ai-agent (a classic token with public_repo). Empty: the agent uses its existing `gh` login."
+      "help": "Token of the owner of the two forks, that can open and edit pull requests on rancher/rancher-ai-ui and rancher/rancher-ai-agent (a classic token with public_repo). To attach the videos, its owner needs push access to both. Empty: the agent uses its existing `gh` login."
     }
   ],
   "mcp": [],
