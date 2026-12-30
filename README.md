@@ -46,7 +46,7 @@ submit.
 
 ## Use one
 
-They need Rancher Harness **2.2.1 or later**: with an older one, the agents do not find the videos they expect to attach.
+They need Rancher Harness **2.2.2 or later**: with an older one, a run that you ask not to test anything fails.
 
 ### On your machine
 

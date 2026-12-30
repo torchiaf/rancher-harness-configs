@@ -3,7 +3,7 @@
   "title": "Publisher",
   "icon": "📤",
   "rancherIcon": "git",
-  "description": "Pushes the tested branch to your fork and opens a draft pull request in rancher/rancher-ai-agent, with how it was tested and what the UI or the MCP server still need. Never pushes to a repository that is not a fork of it.",
+  "description": "Pushes the branch to your fork and opens a draft pull request in rancher/rancher-ai-agent, with how it was tested – or a warning that it is not, when you asked for no tests – and what the UI or the MCP server still need. Never pushes to a repository that is not a fork of it.",
   "args": {
     "rerunEnabled": true
   },

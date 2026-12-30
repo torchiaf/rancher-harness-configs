@@ -43,6 +43,8 @@ What does not work together goes back to the Coordinator, up to 3 times. It deci
 
 Until the two work together, the two harnesses only push branches to your forks.
 
+So without the joint test, no pull request is opened: do not turn `test` off, or ask for no tests in the prompt, when you want them.
+
 ### Questions between the sides
 
 With **Interrupt Mode** on *Agents* or *All*, one side can ask the other. The answer comes, in this order, from:

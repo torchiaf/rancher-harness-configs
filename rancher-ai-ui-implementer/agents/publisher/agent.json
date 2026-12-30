@@ -3,7 +3,7 @@
   "title": "Publisher",
   "icon": "📤",
   "rancherIcon": "git",
-  "description": "Pushes the tested branch to a fork on GitHub and opens a draft pull request for it in rancher/rancher-ai-ui, with the recordings of the change working embedded.",
+  "description": "Pushes the branch to a fork on GitHub and opens a draft pull request for it in rancher/rancher-ai-ui, with the recordings of the change working embedded – or a warning that it is not tested, when you asked for no tests.",
   "args": {
     "rerunEnabled": true
   },

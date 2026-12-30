@@ -27,9 +27,9 @@ graph LR
   implement --> review[🔎 rancher-code-reviewer]
   review --> test[🧪 rancher-tester]
   test -- "fail (max 3)" --> implement
-  test -- pass --> publish[📤 rancher-publisher]
-  test -- pass --> deploy[🚀 rancher-deployer]
-  test -- pass --> propose[🧩 rancher-shell-adapter]
+  test -- "pass, or no tests wanted" --> publish[📤 rancher-publisher]
+  test -- "pass, or no tests wanted" --> deploy[🚀 rancher-deployer]
+  test -- "pass, or no tests wanted" --> propose[🧩 rancher-shell-adapter]
 ```
 
 1. **issue** and **jira** – in parallel, run the `rancher-issue-analyst` skill (stop if the issue cannot be fetched) and
@@ -41,8 +41,8 @@ graph LR
    fresh eyes.
 6. **test** – run `rancher-tester` with the review. If `status` is `fail`, pass its `failures` (the review's blocking
    findings are among them) to the implementer and repeat 4–6. **Hard limit: 3 iterations.** After that, stop and report
-   what is still failing.
-7. **publish**, **deploy** and **propose** – once the tests pass, run `rancher-publisher` (it pushes the branch to the
+   what is still failing. When the developer asks for no tests, say so to the tester: it then reports `skipped`, and the loop ends.
+7. **publish**, **deploy** and **propose** – once the tests pass, or are `skipped` because the developer asked for none, run `rancher-publisher` (it pushes the branch to the
    developer's fork and opens a draft pull request), `rancher-deployer` (only when asked: it deploys a preview of the branch) and
    `rancher-shell-adapter` in parallel (as sub-agents when available). Ask the developer before the publisher pushes
    and before the proposer starts any Shell Adapter harness run.
