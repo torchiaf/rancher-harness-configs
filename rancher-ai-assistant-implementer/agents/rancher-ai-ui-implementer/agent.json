@@ -18,8 +18,15 @@
     {
       "key": "UI_IMPLEMENTER_STEPS",
       "label": "Its agents",
-      "required": false,
-      "help": "Optional: steps of that harness to turn on or off in the runs started from here, over its own settings, e.g. components=on, deploy=off. The step names are on its Pipeline page. issue and jira are always off, and design without Figma links: the analysis is done here. Leave implement and publish on: without a pushed branch there is nothing to test."
+      "type": "steps",
+      "harness": "UI_IMPLEMENTER_URL",
+      "fixed": {
+        "issue": false,
+        "jira": false,
+        "implement": true,
+        "publish": true
+      },
+      "help": "Which agents of that harness run for this one; the others stay as they are set there. Figma Designer only runs when the issue has Figma links."
     }
   ],
   "mcp": [],

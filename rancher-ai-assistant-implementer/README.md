@@ -91,7 +91,7 @@ whole run of its own. The dashboards of the two harnesses show theirs as they go
 |---|---|---|
 | `UI_IMPLEMENTER_URL` | Rancher AI UI Implementer | Required: base URL of the harness with `rancher-ai-ui-implementer`. In a cluster, its Service. |
 | `AI_AGENT_IMPLEMENTER_URL` | Rancher AI Agent Implementer | Required: the same for `rancher-ai-agent-implementer`. |
-| `UI_IMPLEMENTER_STEPS`, `AI_AGENT_IMPLEMENTER_STEPS` | Rancher AI UI Implementer, Rancher AI Agent Implementer | Optional: which agents of that harness run, over its own settings: `<step>=on` or `<step>=off`, separated by commas, e.g. `components=on, deploy=off`. Always off: `issue`, `jira`, and `design` when there are no Figma links. Leave `implement` and `publish` on. |
+| `UI_IMPLEMENTER_STEPS`, `AI_AGENT_IMPLEMENTER_STEPS` | Rancher AI UI Implementer, Rancher AI Agent Implementer | Optional: which agents of that harness run, over its own settings. A list to choose from on the **Agents** page; elsewhere `<step>=on` or `<step>=off`, separated by commas, e.g. `components=on, deploy=off`. Always off: `issue`, `jira`, and `design` when there are no Figma links. Leave `implement` and `publish` on. |
 | `GH_TOKEN` | Copilot runner, `gh` | Must be able to read the public repositories of the rancher organization. |
 | `PUSH_TOKEN` | Pull Requests | Opens and edits the pull requests: a token of the owner of the forks (classic, `public_repo`). Empty: the existing `gh` login. |
 | `TEST_USERNAME`, `TEST_PASSWORD` | Test Rancher, Tester | Required: the admin login the test Rancher gets. |

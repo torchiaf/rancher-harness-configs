@@ -18,8 +18,14 @@
     {
       "key": "AI_AGENT_IMPLEMENTER_STEPS",
       "label": "Its agents",
-      "required": false,
-      "help": "Optional: steps of that harness to turn on or off in the runs started from here, over its own settings, e.g. review=off. The step names are on its Pipeline page. issue is always off: the analysis is done here. Leave implement and publish on: without a pushed branch there is nothing to test."
+      "type": "steps",
+      "harness": "AI_AGENT_IMPLEMENTER_URL",
+      "fixed": {
+        "issue": false,
+        "implement": true,
+        "publish": true
+      },
+      "help": "Which agents of that harness run for this one; the others stay as they are set there."
     }
   ],
   "mcp": [],
