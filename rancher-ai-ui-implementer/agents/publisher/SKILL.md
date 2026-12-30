@@ -82,19 +82,20 @@ fails (an older `gh` has no `--attach`): say so in that section and in `summary`
 When the run input `pullRequest` is `n/a` (or `no`), somebody else opens the pull request: do the checks and the push, but open no pull request and comment on none. Report `"pullRequest": null` (or the existing one
 that was continued) and what you would have opened: `"proposedPullRequest": { "title": "…", "body": "…" }`.
 
-The recordings (`mp4`) go to the fork, on its own branch `harness-media`, under `<branch>/<commit>/<file name>`: there they can be
-downloaded, but do not play. Whoever opens the pull request attaches them.
+The recordings (`mp4`, or a `png` when there is no video) are uploaded to the fork, in its issue *Recordings of changes*. The pull
+request that somebody else opens plays them from there:
 
-```bash
-gh api "repos/$FORK/branches/harness-media" >/dev/null 2>&1 || \
-  gh api -X POST "repos/$FORK/git/refs" -f ref=refs/heads/harness-media -f sha="$(gh api "repos/$FORK/commits/HEAD" --jq .sha)"
-base64 -w0 <file> > <run directory>/upload.b64
-jq -n --arg m "Recording for <branch> @ <commit>" --rawfile c <run directory>/upload.b64 '{message: $m, content: $c, branch: "harness-media"}' > <run directory>/upload.json
-gh api -X PUT "repos/$FORK/contents/<branch>/<commit>/<file name>" --input <run directory>/upload.json --jq .commit.sha
-```
+1. Find the issue: `gh issue list -R "$FORK" --state all --search '"Recordings of changes" in:title' --json number`.
+   None: `gh issue create -R "$FORK" --title "Recordings of changes" --body "The videos shown in pull requests."`
+2. Upload each one: `gh issue comment <issue> -R "$FORK" --body "<branch> @ <commit>: <file name>" --attach <file>`. It prints the
+   comment's link, which ends in its id. Never write `#<N>` or a link to an issue or a pull request there: GitHub would show it on them.
+3. Its address: `gh api "repos/$FORK/issues/comments/<id>" --jq .body` has it (`https://github.com/user-attachments/assets/…`).
 
-In the proposed body, each is `![](https://github.com/<FORK>/raw/<sha>/<branch>/<commit>/<name>.mp4)`, alone in its paragraph, after its
-caption.
+In the proposed body, a video is that address as it is, **alone in its paragraph**, after its caption: otherwise it is a link, not a
+player. A `png` is `![<caption>](<address>)`.
+
+An upload that fails (the issues of the fork are turned off, an older `gh` has no `--attach`) never fails the publish: leave the
+recording out, and say it in `summary`.
 
 ## Output
 

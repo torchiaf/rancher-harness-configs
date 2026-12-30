@@ -1,15 +1,11 @@
 # rancher-ai-ui-implementer
 
-An AI pipeline that implements GitHub issues of the Rancher AI UI extension
-([`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui)): it reads the issue and its Figma designs, picks
-Rancher components, writes the change with unit and e2e tests, reviews it, tests it until it passes, then pushes it to your fork
-with a draft pull request, can deploy a preview of it and hands reusable components to the
-[Rancher Shell Adapter harness](../rancher-shell-adapter), another harness, which
-adds them to the Rancher shell.
+Implements GitHub issues of the Rancher AI UI extension ([`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui)): from the
+issue to a tested, **draft** pull request.
 
 It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-harness), which runs it.
 
-## Pipeline
+## How it works
 
 ```text
 issue ─┬─► design ─► components ─┬─► implement ─► review ─► test ─┬─► publish
@@ -20,111 +16,197 @@ jira  ─┘                         │       ▲                  │ ▲   �
 
 | Step | Agent | What it does |
 |---|---|---|
-| `issue` | Issue Analyst | Reads the GitHub issue and the issues and specs it links; extracts acceptance criteria, design links and affected areas, and finds an open pull request already working on it (e.g. from an earlier run). Stops the run when it can't read them. |
-| `jira` | Jira Analyst | A mock, in parallel with `issue`: reports the Jira ticket (the `jira` input) it would analyse. |
-| `design` | Figma Designer | Reads the linked Figma frames and maps them to Rancher components, CSS variables and i18n copy. |
-| `components` | Storybook Scout | Finds reusable components through the Rancher Storybook's MCP server and in `rancher-ai-ui`. The published Storybook has no MCP endpoint, so [`tools/storybook-mcp.ts`](./tools/storybook-mcp.ts) runs rancher/dashboard's Storybook where the harness runs: the first run clones and installs rancher/dashboard (`~/.cache/rancher-storybook`, on the harness's volume) and starts `yarn storybook` – several minutes – and later runs reuse the running server. |
-| `rancher` | Rancher+Liz | Provides the Rancher the change is tested against, in parallel with the Implementer: creates it (or reuses it when it is up) with the harness's `deploy-rancher.sh`, and installs the AI agent with **llm-mock** as its LLM with [`tools/deploy-ai-agent.sh`](./tools/deploy-ai-agent.sh) – as rancher-ai-ui's CI does, so `cy.enqueueLLMResponse` controls the answers. |
-| `implement` | Implementer | Writes the change following the repo's patterns, with Jest and Cypress tests, on a `harness/<issue>-<slug>` branch – or, when the issue already has an open pull request, on that pull request's branch, on top of its changes. |
-| `review` | Code Reviewer | Reads the change with fresh eyes before it is tested: real bugs in every state of the chat, live and reloaded from the history, what outlives the panel, older Ranchers and users with fewer permissions, keyboard and screen readers, simpler code, tests that prove nothing. Only what a user can meet, each point verified. |
-| `test` | Tester | Takes the review's blocking findings as failures and runs lint, l10n and Jest: when any of them fails, the test Rancher is not used at all. Then the build, Cypress e2e and Playwright visual checks as rancher-ai-ui's CI does: the built extension is served (`yarn serve-pkgs`) and developer-loaded into the Rancher of the `rancher` step, and the tests open that Rancher's dashboard. Failures go back to the Implementer, up to 3 iterations; a later one runs only what failed and what changed. It has about 15 minutes, and 8 for a later iteration: what it left out is in its report. Once everything passes, it records each user-visible criterion working in the browser (a video with the harness's `screen-record.ts`, and a screenshot) for the pull request. |
-| `publish` | Publisher | Pushes the tested branch to your fork (`PUSH_REPO`) and opens a draft pull request in `rancher/rancher-ai-ui` – or pushes to the existing pull request's branch, which then gets the new commits. Rerunnable: it never force-pushes, and reuses an open pull request for the branch. The Tester's recordings are attached to the pull request, and play in its Screenshots section – or in a comment on an existing pull request. |
-| `deploy` | Deployer | Off by default. Deploys a preview: builds the dashboard from the run's branch for Rancher's service proxy path, serves it with nginx in the cluster and reports `<DEPLOY_RANCHER_URL>/api/v1/namespaces/rancher-harness-preview/services/http:rancher-ai-<branch>:80/proxy/` – on the Rancher's own domain, so it talks to that Rancher with your login. With [`tools/deploy-preview.sh`](./tools/deploy-preview.sh) (from rancher-interrupt-duty's `deploy-branch.sh`). |
-| `propose` | Shell Proposer | Finds what the Rancher shell is missing for the change – generic components built from scratch, and shell APIs or behaviour it had to work around (e.g. a CSS override of shell internals) – and hands each need to the [Rancher Shell Adapter harness](../rancher-shell-adapter) through its MCP endpoint: it starts a run there per need (`startRun`), follows it until it ends (`waitForRun`) and reports its pull request – a harness calling another harness. The Shell Adapter is a mock for now: it pushes nothing. |
+| `issue` | Issue Analyst | Reads the issue and what it links, and writes the acceptance criteria. Stops the run when it cannot read them |
+| `jira` | Jira Analyst | Reads the Jira ticket. **A mock for now** |
+| `design` | Figma Designer | Reads the Figma designs, and maps them to Rancher components, colours and texts |
+| `components` | Storybook Scout | Finds components to reuse, in the Rancher Storybook and in `rancher-ai-ui` |
+| `rancher` | Rancher+Liz | Starts a test Rancher with the AI agent, or reuses it |
+| `implement` | Implementer | Writes the change, with its Jest and Cypress tests |
+| `review` | Code Reviewer | Reads the change with fresh eyes, and reports only problems a user can meet |
+| `test` | Tester | Runs all the tests, tries the change in a browser, and records it |
+| `publish` | Publisher | Pushes the branch to your fork, and opens the draft pull request with the videos |
+| `deploy` | Deployer | Deploys a preview of the change. **Off by default** |
+| `propose` | Shell Proposer | Asks the [Shell Adapter harness](../rancher-shell-adapter) for what the Rancher shell is missing |
 
-`publish`, `deploy` and `propose` run in parallel, once the tests pass. Steps can be turned off for a run; a step
-turned off also turns off the steps that `require` it: `rancher` requires `test`; `publish` and `deploy` require
-`implement`. With `implement` off, the review and the tests take the open pull request of the issue as it is, when there is one. A run's inputs (`inputs` in
-`harness.config.json`, the fields of the New-run form) are the **GitHub issue** (`issue`, required), **Figma links**
-(`designLinks`) and a **Jira ticket** (`jira`); every agent gets all of them.
+### The loop
 
-Another harness can do the analysis and hand it over, as [rancher-ai-assistant-implementer](../rancher-ai-assistant-implementer)
-does: with two inputs for sub-runs only, which are not in the New-run form: `brief` (the issue brief; turn the `issue` step off with
-it) and `pullRequest` = `n/a` (push the branch, open no pull request).
+What the review and the tests find goes back to the Implementer, up to 3 times. The last three steps start once everything passes.
 
-```text
-harness.config.json                   steps, loop, limits, runners, run inputs, checkout
-agents/<name>/{SKILL.md,agent.json}   the agents above
-tools/deploy-ai-agent.sh              installs the AI agent with llm-mock into the test Rancher
-tools/deploy-preview.sh               deploys a preview of the run's branch (Deployer)
-tools/storybook-mcp.ts                runs the Rancher Storybook and calls its MCP server (Storybook Scout)
-tools/storybook.ts                    searches the published Storybook, when that one does not start (Storybook Scout)
-test/                                 tests of the tools: node --test 'test/*.test.ts'
-mcp/mcp.json                          MCP servers: GitHub, Playwright, the Shell Adapter harness
-orchestrator/rancher-ai-ui.agent.md   the same pipeline as one interactive agent (see below)
-```
+### Existing pull requests
 
-## Requirements
+When the issue already has an open pull request, the run continues it: new commits go to its branch.
 
-- [Rancher Harness](https://github.com/torchiaf/rancher-harness) and a coding agent CLI it runs the agents in (GitHub
-  Copilot CLI or Claude Code).
-- A checkout of `rancher/rancher-ai-ui`. By default `../rancher-ai-ui`, next to this repo (`checkout.path`); the harness's
-  `checkout` setting overrides it. In a cluster the harness clones it and runs `checkout.setup` (`yarn install
-  --frozen-lockfile --production=false`) in the fresh checkout. The harness image sets `NODE_ENV=production`: without
-  `--production=false`, yarn leaves out the dev dependencies, Jest and Cypress among them.
-- For the e2e tests' Rancher: Docker locally; in a cluster, install the harness chart with
-  `--set "rbac.namespaces={rancher-harness-test}"`: it creates that namespace and lets the harness use it; the
-  Rancher+Liz step runs the test Rancher there. Its pods must be allowed to run privileged. Or your own Rancher and UI (Tester settings `API`, `TEST_BASE_URL`, with
-  the Rancher+Liz step turned off). And the settings below.
-- For previews (Deployer, off by default): a kubeconfig of the cluster where they run (`DEPLOY_KUBECONFIG`, like
-  `deploy-branch.sh --kubeconfig`) – or locally, kubectl's current cluster.
+To only review and test that pull request as it is, turn `implement` off.
 
-## Settings
+### Turning steps off
 
-| Setting | Used by | |
-|---|---|---|
-| `FIGMA_TOKEN` | Figma Designer | Figma personal access token (Settings → Security → Personal access tokens, scope *File content: read*), from an account that can open the linked files. |
-| `<AGENT>_ENABLED` | every agent | Added by the harness, e.g. `RANCHER_ENABLED`, `TESTER_ENABLED`: `false` turns the agent's step off by default (it is reported skipped); a run can still turn steps on or off. With `RANCHER_ENABLED=false`, set the Tester's `API` and `TEST_BASE_URL`. |
-| `API`, `TEST_BASE_URL` | Tester | Optional: test against your own Rancher and UI instead – e.g. `https://127.0.0.1.sslip.io` and `https://localhost:8005` (the Tester starts `yarn dev` there from the run's checkout; keep the port free). |
-| `TEST_USERNAME`, `TEST_PASSWORD` | Rancher, Tester | Admin login of the test Rancher, used by the e2e tests. |
-| `TEST_RANCHER_NAMESPACE` | Rancher | Optional, in a cluster: the namespace the test Rancher runs in, one of the chart's `rbac.namespaces` (default `rancher-harness-test`). |
-| `DEPLOY_RANCHER_URL`, `DEPLOY_KUBECONFIG`, `DEPLOY_KUBE_SERVER`, `DEPLOY_NAMESPACE` | Deployer | The Rancher whose **local** cluster runs the preview, e.g. `https://127.0.0.1.sslip.io`; that cluster's kubeconfig (Rancher → Download KubeConfig); in a cluster, where `127.0.0.1.sslip.io` is the pod itself, its server as seen from the pod, e.g. `https://rancher.cattle-system.svc/k8s/clusters/local`; the previews' namespace (default `rancher-harness-preview`). Turn the Deployer on with `DEPLOYER_ENABLED=true` or per run. |
-| `GITHUB_TOKEN` | `github` MCP server: Issue Analyst, Implementer | Not needed with Copilot runs, which have their own GitHub access. |
-| `SHELL_ADAPTER_HARNESS_URL` | `rancher-shell-adapter-harness` MCP server: Shell Proposer | The Shell Adapter harness's base URL, without `/mcp`. Default `http://localhost:4850` (see its README to run it there); in a cluster its Service, e.g. `http://rancher-harness-shell-adapter.rancher-ai-ui-implementer.svc.cluster.local`. |
-| `PUSH_REPO` | Publisher | Required: your fork of `rancher/rancher-ai-ui`, where the branch is pushed – `owner/repo` or its GitHub URL (`https://github.com/owner/repo`). |
-| `PUSH_TOKEN` | Publisher | Optional: a token with "Contents: write" on the fork that can open pull requests on `rancher/rancher-ai-ui` (a classic token with `public_repo`); empty = the existing `gh` login. To attach the video of the change, its owner needs push access to `rancher/rancher-ai-ui`, and `gh` the option `--attach` (2.108 has it): without them, the pull request has no video. |
+Any step can be turned off: for one run in **New run**, or for good in the settings of its agent (`<AGENT>_ENABLED=false`, e.g. `TESTER_ENABLED`).
+Some steps are useless without another one, and turn off with it:
 
-Set them on the agent cards of the harness dashboard's **Agents** page, or with `npm run settings -- set env.<KEY> <value>`
-in the harness. The Figma Designer uses the Figma REST API, not Figma's remote MCP server, which only accepts browser
-sign-ins from approved clients.
+| When this is off | These are off too |
+|---|---|
+| `test` | `rancher` |
+| `implement` | `publish`, `deploy` |
+
+## Before you start
+
+You need:
+
+- [Rancher Harness](https://github.com/torchiaf/rancher-harness), with GitHub Copilot CLI or Claude Code;
+- a fork of `rancher/rancher-ai-ui`;
+- a Figma token;
+- for the test Rancher: Docker on your machine, or privileged pods in a cluster.
 
 ## Run it
 
+### On your machine
+
+With this repository next to a checkout of the harness:
+
 ```bash
-git clone https://github.com/torchiaf/rancher-harness && cd rancher-harness && npm install
-echo "RANCHER_HARNESS_CONFIG=<path to this repo>/harness.config.json" > .env
-npm start                # dashboard on http://localhost:4848: New run → GitHub issue (+ Figma links, Jira ticket)
+cd rancher-harness && npm install
+echo "RANCHER_HARNESS_CONFIG=$PWD/../rancher-harness-configs/rancher-ai-ui-implementer/harness.config.json" > .env
+npm run setup               # agent CLI, model, credentials, checkout
+node src/cli.ts prepare     # clones the repository, if you have no checkout
+npm start                   # the dashboard, on http://localhost:4848
 ```
 
-From the command line: `node src/cli.ts run --issue <url> --input designLinks=<figma url> --runner copilot`.
+Then click **New run**, and fill in:
 
-### In a Rancher cluster
+| Field | What to give |
+|---|---|
+| GitHub issue | required |
+| Figma links | in addition to those in the issue |
+| Jira ticket | for the Jira Analyst |
 
-Install the harness chart with this repository as its configuration and your settings file:
+Or start it from the command line:
 
 ```bash
-helm install rancher-ai-ui-implementer oci://ghcr.io/torchiaf/charts/rancher-harness --version <x.y.z> \
-  -n rancher-ai-ui-implementer --create-namespace --set fullnameOverride=rancher-ai-ui-implementer \
-  --set config.git.url=https://github.com/torchiaf/rancher-harness-configs --set config.git.path=rancher-ai-ui-implementer \
+node src/cli.ts run --issue <url> --input designLinks=<figma url> --runner copilot
+```
+
+### In a cluster
+
+`harness.settings.json` is the file `npm run setup` writes:
+
+```bash
+helm install rancher-ai-ui-implementer oci://ghcr.io/torchiaf/charts/rancher-harness \
+  --version <x.y.z> -n rancher-ai-ui-implementer --create-namespace \
+  --set fullnameOverride=rancher-ai-ui-implementer \
+  --set config.git.url=https://github.com/torchiaf/rancher-harness-configs \
+  --set config.git.path=rancher-ai-ui-implementer \
   --set "rbac.namespaces={rancher-ai-ui-implementer-test}" \
   --set settings.env.TEST_RANCHER_NAMESPACE=rancher-ai-ui-implementer-test \
-  --set-file settingsFile=<rancher-harness>/harness.settings.json
+  --set-file settingsFile=./harness.settings.json
 ```
 
-- Open the dashboard through Rancher (the install notes print the URL):
-  `https://<rancher>/k8s/clusters/<cluster-id>/api/v1/namespaces/rancher-ai-ui-implementer/services/http:rancher-ai-ui-implementer:80/proxy/`.
-- The chart clones this repository on every install and upgrade (`config.git.ref` picks a branch or tag): after
-  changing it, run `helm upgrade … --reuse-values --force-conflicts` (Helm 4) and the harness restarts with the new pipeline once no run is
+- **The dashboard** opens through Rancher. The install notes print its address.
+- **The test Rancher** runs in the namespace of `rbac.namespaces`, which the chart creates.
+- **To update the pipeline**, run `helm upgrade` with `--reuse-values`, and `--force-conflicts` with Helm 4. The harness restarts when no run is
   executing.
-- The settings file sets the runner and the settings above; `--set secrets.env.<KEY>=…` / `settings.env.<KEY>=…` set
-  single ones. They can also be edited later in the dashboard.
-- Browsers run in the chart's browser sidecar: the Tester runs Cypress there when `BROWSER_SIDECAR_URL` is set, and the
-  `playwright` MCP server drives its Chrome through `BROWSER_CDP_URL` (`PLAYWRIGHT_MCP_CDP_ENDPOINT` in
-  [`mcp/mcp.json`](./mcp/mcp.json)). Locally both are unset: Cypress runs here and Playwright launches its own browser.
 
-### As an interactive agent
+## Settings
 
-`node src/cli.ts install --target <rancher-ai-ui checkout>` (in the harness) copies the agent skills, the MCP config and
-[`orchestrator/rancher-ai-ui.agent.md`](./orchestrator/rancher-ai-ui.agent.md) into `rancher-ai-ui`. Then pick the
-`rancher-ai-ui` agent in Copilot CLI (`/agent`) or Claude Code (`/agents`) and give it an issue. It runs the same steps in
-the chat, without the harness's limits, parallel steps or dashboard.
+Set them on the **Agents** page of the dashboard, or with `npm run settings -- set env.<KEY> <value>`.
+
+### Required
+
+| Setting | Used by | What it is |
+|---|---|---|
+| `PUSH_REPO` | Publisher | Your fork of `rancher/rancher-ai-ui`: `owner/repo`, or its URL |
+| `FIGMA_TOKEN` | Figma Designer | A Figma personal access token, with the scope *File content: read*, of an account that can open the designs |
+| `TEST_USERNAME`, `TEST_PASSWORD` | Rancher+Liz, Tester | The admin login of the test Rancher |
+
+### Optional
+
+| Setting | Used by | What it is |
+|---|---|---|
+| `GH_TOKEN` | Copilot, `gh` | A GitHub token with the permission *Copilot Requests*, that can read the public repositories of the rancher organization. Empty: the `copilot` and `gh` logins |
+| `PUSH_TOKEN` | Publisher | A token that can push to the fork and open pull requests (classic, `public_repo`). Empty: the `gh` login |
+| `TEST_RANCHER_NAMESPACE` | Rancher+Liz | In a cluster: where the test Rancher runs. Default: `rancher-harness-test` |
+| `API`, `TEST_BASE_URL` | Tester | Your own Rancher and UI to test with: see [below](#testing-with-your-own-rancher) |
+| `GITHUB_TOKEN` | Issue Analyst, Implementer | For the GitHub MCP server. Not needed with Copilot |
+| `SHELL_ADAPTER_HARNESS_URL` | Shell Proposer | The address of the Shell Adapter harness, without `/mcp`. Default: `http://localhost:4850` |
+
+### For previews
+
+Turn the Deployer on first.
+
+| Setting | What it is |
+|---|---|
+| `DEPLOY_RANCHER_URL` | Required. The Rancher whose `local` cluster runs the preview, e.g. `https://127.0.0.1.sslip.io` |
+| `DEPLOY_KUBECONFIG` | The kubeconfig of that cluster. Empty: the current cluster of `kubectl` |
+| `DEPLOY_KUBE_SERVER` | Another address for that cluster, when the harness runs in one and cannot reach the one of the kubeconfig, e.g. `https://rancher.cattle-system.svc/k8s/clusters/local` |
+| `DEPLOY_NAMESPACE` | Where the previews run. Default: `rancher-harness-preview` |
+
+## Good to know
+
+### Videos in the pull request
+
+The Tester records each thing a user can see. For the videos to be attached to the pull request:
+
+- the owner of `PUSH_TOKEN` needs push access to `rancher/rancher-ai-ui`;
+- `gh` needs the option `--attach` (2.108 has it).
+
+Without them, the pull request has no video.
+
+On your machine, recording also needs a Chrome with remote debugging:
+
+```bash
+google-chrome --headless=new --remote-debugging-port=9222
+```
+
+and `BROWSER_CDP_URL=http://127.0.0.1:9222` in the `.env` of the harness. In a cluster, the chart brings its own browser.
+
+### How the change is tested
+
+- **As the CI of `rancher-ai-ui` does**: the built extension is loaded in the test Rancher, and Cypress opens that Rancher.
+- **With a fake model**: the AI agent uses [`llm-mock`](https://github.com/rancher-sandbox/rancher-ai-llm-mock), so the tests decide its answers.
+- **Fast checks first**: when lint, translations or Jest fail, the test Rancher is not used.
+- **In a limited time**: about 15 minutes, then 8 for each later iteration. The report says what was left out.
+
+### Testing with your own Rancher
+
+Turn `rancher` off, and set `API` (e.g. `https://127.0.0.1.sslip.io`) and `TEST_BASE_URL` (e.g. `https://localhost:8005`). The Tester starts `yarn dev`
+on that port: keep it free.
+
+### The first run is slower
+
+The published Storybook has no MCP server, so the Storybook Scout runs its own: the first run installs `rancher/dashboard`, which takes several
+minutes. Later runs reuse it.
+
+### Called by another harness
+
+[rancher-ai-assistant-implementer](../rancher-ai-assistant-implementer) starts runs here. It uses two inputs that are not in **New run**:
+
+| Input | What it does |
+|---|---|
+| `brief` | Hands over the analysis of the issue. Turn `issue` off with it |
+| `pullRequest` | `n/a`: push the branch, and open no pull request |
+
+With no pull request to attach them to, the videos are uploaded to your fork, in the issue *Recordings of changes*. Turn on the issues of the fork
+(**Settings → General → Features**): GitHub turns them off in a new fork.
+
+### Without the harness
+
+The same steps can run as one agent, in the chat of Copilot CLI or Claude Code, without limits, parallel steps or dashboard. From the harness:
+
+```bash
+node src/cli.ts install --target <your checkout of rancher-ai-ui>
+```
+
+Then pick the `rancher-ai-ui` agent (`/agent` in Copilot CLI, `/agents` in Claude Code), and give it an issue.
+
+## Files
+
+```text
+harness.config.json                   the pipeline: steps, loop, limits, runners, run inputs, checkout
+agents/<name>/                        each agent: SKILL.md and agent.json
+mcp/mcp.json                          the MCP servers: GitHub, Playwright, the Shell Adapter harness
+orchestrator/rancher-ai-ui.agent.md   the same pipeline as one agent
+test/                                 the tests of the tools: node --test 'test/*.test.ts'
+tools/deploy-ai-agent.sh              installs the AI agent in the test Rancher
+tools/deploy-preview.sh               deploys a preview
+tools/storybook-mcp.ts                runs the Rancher Storybook and its MCP server
+tools/storybook.ts                    searches the published Storybook, when that one does not start
+```

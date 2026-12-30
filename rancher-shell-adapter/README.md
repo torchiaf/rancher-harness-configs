@@ -1,55 +1,69 @@
 # rancher-shell-adapter
 
-An AI pipeline that adapts the Rancher shell ([`rancher/dashboard`](https://github.com/rancher/dashboard)) to the needs
-of Rancher extensions such as [`rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui): it implements a shell need –
-a generic component or a shell API change – and opens a pull request. **Currently a mock**: its only agent reports the pull request it
-would open and changes and pushes nothing.
+Adapts the Rancher shell ([`rancher/dashboard`](https://github.com/rancher/dashboard)) to what an extension needs, such as
+[`rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui): a generic component, or a change of the shell's API.
 
-It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-harness), which runs it. It is called
-by another harness: the Shell Proposer of
-[rancher-ai-ui-implementer](../rancher-ai-ui-implementer) starts one run per shell
-need it finds, through this harness's MCP endpoint.
+**A mock for now**: it reports the pull request it would open, and changes nothing.
 
-## Pipeline
+It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-harness), which runs it.
+
+## How it works
+
+It is made to be called by another harness: the Shell Proposer of [rancher-ai-ui-implementer](../rancher-ai-ui-implementer) starts one run here for
+each thing the shell is missing.
 
 | Step | Agent | What it does |
 |---|---|---|
-| `adapt` | Shell Adapter | A mock: reports the files, branch and `rancher/dashboard` pull request it would create for the need. |
+| `adapt` | Shell Adapter | Reports the files, the branch and the pull request it would create |
 
-A run's inputs (`inputs` in `harness.config.json`) are the **component** name (`component`, required, e.g.
-`RcSideNavItem`), the **proposal** (`proposal`: what it does and its API), the **reference implementation**
-(`reference`: where the extension built it) and the extension's **GitHub issue** (`issue`).
+### Run inputs
 
-```text
-harness.config.json                   steps, limits, runners, run inputs, checkout
-agents/shell-adapter/                 the agent (SKILL.md + agent.json)
-mcp/mcp.json                          MCP servers (none yet)
-```
+| Input | What it is |
+|---|---|
+| `component` | Required. The name of what is needed, e.g. `RcSideNavItem` |
+| `proposal` | What it does, and its API |
+| `reference` | Where the extension built it |
+| `issue` | The GitHub issue of the extension |
 
 ## Run it
 
-Locally, next to the Rancher AI UI harness (port 4848), with its own port, settings and runs:
+Run it next to the harness with `rancher-ai-ui-implementer`.
+
+### On your machine
+
+That harness uses port 4848. Give this one its own port, settings and runs:
 
 ```bash
-cd rancher-harness
-RANCHER_HARNESS_CONFIG=../rancher-shell-adapter/harness.config.json \
+cd rancher-harness && npm install && npm run build
+RANCHER_HARNESS_CONFIG=$PWD/../rancher-harness-configs/rancher-shell-adapter/harness.config.json \
 RANCHER_HARNESS_SETTINGS=$PWD/harness.settings.shell-adapter.json \
 RANCHER_HARNESS_RUNS=$PWD/.runs-shell-adapter \
   node src/cli.ts dashboard --port 4850
 ```
 
-Its MCP endpoint is then `http://localhost:4850/mcp`, the default `SHELL_ADAPTER_HARNESS_URL` of the Rancher AI UI
-harness.
+The other harness looks for it on `http://localhost:4850`, so its address needs no setting. Choose the agent CLI in the **Settings** of this one.
 
-In a cluster, install the harness chart with this repository as its configuration, next to the Rancher AI UI harness:
+### In a cluster
+
+**1. Install it**, in the namespace of the other harness:
 
 ```bash
-node src/cli.ts bundle ../rancher-shell-adapter --out ~/shell-adapter.values.json
-helm upgrade --install rancher-harness-shell-adapter ./chart/rancher-harness -n rancher-ai-ui-implementer \
-  -f ~/shell-adapter.values.json
+helm install rancher-harness-shell-adapter oci://ghcr.io/torchiaf/charts/rancher-harness \
+  --version <x.y.z> -n rancher-ai-ui-implementer \
+  --set config.git.url=https://github.com/torchiaf/rancher-harness-configs \
+  --set config.git.path=rancher-shell-adapter
 ```
 
-The release name contains `rancher-harness`, so its Service is `rancher-harness-shell-adapter`.
+**2. Give its address to the other harness**, in the settings of its Shell Proposer:
 
-and set `SHELL_ADAPTER_HARNESS_URL=http://rancher-harness-shell-adapter.rancher-ai-ui-implementer.svc.cluster.local` in the
-Rancher AI UI harness (`--set settings.env.SHELL_ADAPTER_HARNESS_URL=…`).
+```text
+SHELL_ADAPTER_HARNESS_URL=http://rancher-harness-shell-adapter.rancher-ai-ui-implementer.svc.cluster.local
+```
+
+## Files
+
+```text
+harness.config.json          the pipeline: steps, limits, runners, run inputs, checkout
+agents/shell-adapter/        the agent: SKILL.md and agent.json
+mcp/mcp.json                 no MCP servers yet
+```

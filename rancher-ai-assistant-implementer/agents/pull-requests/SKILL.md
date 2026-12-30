@@ -54,9 +54,10 @@ Tested together in a real Rancher: <what was tried, in which modes, with llm-moc
 The second pull request does not exist when you write the first: open both, then add the missing link with `gh pr edit
 <number> -R <repo> --body-file <file>` – to its text as it is on GitHub now, where the videos have their address. Read both once more on GitHub: the links work, and no placeholder is left.
 
-**The recordings** are the `media` of the joint test (`mp4`), and the videos that a `proposedPullRequest` links
-(`![](https://github.com/<fork>/raw/….mp4)`): download each of those to the run directory (`curl -fsSL -o <file> <link>`), and put
-its path in place of the link. `gh` uploads a file that the body names by its path, and puts
+**The recordings of a `proposedPullRequest`** are already uploaded: keep their addresses
+(`https://github.com/user-attachments/assets/…`) as they are, each alone in its paragraph.
+
+**The recordings of the joint test** are its `media` (`mp4`). `gh` uploads a file that the body names by its path, and puts
 its address there. A video then shows as a player, when it is **alone in its paragraph, with nothing between the brackets**:
 
 ```markdown

@@ -1,95 +1,165 @@
 # rancher-dashboard-reviewer
 
-An AI pipeline that reviews pull requests of [`rancher/dashboard`](https://github.com/rancher/dashboard). Each question a
-reviewer asks – is it correct, does it do what the issue asks, could it be simpler, what else does it break, does it
-duplicate a component, is it tested – is a separate agent, so one question does not crowd out the others. Their findings
-are merged into one short review, which can be filed on the pull request as a **pending** GitHub review: it is never
-submitted, the person it is filed for reads it and submits it.
+Reviews pull requests of [`rancher/dashboard`](https://github.com/rancher/dashboard): reads the change, tries it in a browser, and writes
+one short review.
+
+It never submits the review. It can file it on GitHub as **pending**, for you to read and submit.
 
 It is a configuration for [Rancher Harness](https://github.com/torchiaf/rancher-harness), which runs it.
 
-## Pipeline
+## How it works
+
+Each question a reviewer asks is a separate agent, so one question does not crowd out the others.
+
+### 1. Read the pull request
 
 | Step | Agent | What it does |
 |---|---|---|
-| `context` | PR Reader | Fetches the pull request, its diff, its issue with every comment and the existing review comments with their threads (resolved or not) into the run's `review/` folder; checks out its head; decides the scope (`code`, `dependency-only`, `ci-only`, `docs-only`); writes the numbered, testable acceptance criteria from the issue thread, each linked to the words that ask for it. |
-| `acceptance` | Acceptance | Checks each criterion in the tests and the code; files those not fully met. Then checks each earlier review comment – of people and bots – that was resolved or answered "fixed": when the problem is still there, it is filed with the link to its thread. Declined points stay closed, open ones are not repeated. The general remarks of a review, which belong to no line, get a verdict too. |
-| `bugs` | Bugs | The base review: bugs, missed edge cases, security and performance problems. Never style. |
-| `simplify` | Simplicity | A meaningfully simpler way to write what the pull request adds, proven to behave the same. |
-| `side-effects` | Side Effects | What the change breaks for other users of what it touched: shared code, component contracts, styles, keys, test ids, the `@rancher/shell` API. |
-| `component-reuse` | Component Reuse | A new component where an existing one, or a slightly more general one, would do. |
-| `tests` | Test Coverage | For each new behaviour, a test that fails without the change – proven by reverting it in a worktree. |
-| `rancher` | Test Rancher | Creates the reviewer's own test Rancher, or reuses it when it is up (the harness's bundled `deploy-rancher.sh`), and reports its URL. |
-| `edit` | Review Editor | Merges the findings, drops what master already had, strips suggested fixes, cuts each comment to one or two lines. Writes `review/REVIEW.md`. |
-| `ui` | UI Tester | Runs the pull request's dashboard (`yarn dev`) against the test Rancher and tests it in the browser as a reviewer would: plans the areas the change touches and what it could regress (`review/ui-test-plan.md`), uses each one, and files every bug found with a video (the harness's bundled `screen-record.ts`) – recordings of what works are deleted. Also reproduces the review's user-visible claims, holding back those it cannot. |
-| `publish` | Review Publisher | **Off by default.** Files the review as a pending GitHub review, with the recordings, which play in its comments. Never submits it. |
+| `context` | PR Reader | Reads the pull request, its issue and the earlier comments, and writes the acceptance criteria before anyone judges the code |
 
-The six review steps run in parallel, after `context`: the acceptance criteria are written there, before any of them
-judges the code, so `acceptance` does not wait for a step of its own (and the review does not grade its own homework). A
-pull request whose scope is not `code` gets the base review only (plus side effects for a CI change). `rancher` starts
-with them, so the test Rancher boots while the code is reviewed.
+### 2. Review it, one question each
 
-The run input is the pull request's URL (`issue`, e.g. `https://github.com/rancher/dashboard/pull/16383`). One of its
-commit URLs (`…/pull/<N>/commits/<sha>`) reviews the pull request as it was at that commit, with its discussion cut
-there: a way to check the review finds the bugs a person found and the author fixed later. Such a review is never filed.
+These steps run at the same time:
 
-```text
-harness.config.json         steps, limits, runners, run input, checkout
-agents/<name>/              each agent (SKILL.md + agent.json)
-mcp/mcp.json                MCP servers: Playwright (headless; the browser sidecar's Chrome in a cluster)
+| Step | Agent | The question |
+|---|---|---|
+| `acceptance` | Acceptance | Does it do what was asked? Are the earlier review comments really fixed? |
+| `bugs` | Bugs | Is it correct, safe and fast enough? |
+| `simplify` | Simplicity | Could it be meaningfully simpler, and behave the same? |
+| `side-effects` | Side Effects | What does it break for others: shared code, styles, the `@rancher/shell` API? |
+| `component-reuse` | Component Reuse | Does a component for this already exist? |
+| `tests` | Test Coverage | Does each new behaviour have a test that fails without the change? |
+
+Meanwhile, `rancher` (Test Rancher) starts a test Rancher, or reuses it.
+
+### 3. Write the review, and try the change
+
+| Step | Agent | What it does |
+|---|---|---|
+| `edit` | Review Editor | Merges the findings, drops what `master` already had, and cuts each comment to one or two lines |
+| `ui` | UI Tester | Runs the changed dashboard with the test Rancher, uses it in a browser, and files each bug with a video. Also checks what the review claims |
+| `publish` | Review Publisher | Files the review on GitHub as pending. **Off by default** |
+
+A pull request that changes no code (only dependencies, CI or documents) gets the `bugs` review only, and `side-effects` for the CI.
+
+## What is filed
+
+- **Short comments**: one or two lines, on the line they are about, with no suggested fix.
+- **Only what the pull request adds**: what `master` already had is left out.
+- **Only what was checked**: a claim about the UI that the UI Tester cannot reproduce is held back.
+- **No repetition**: an earlier comment is raised again only when it was marked as fixed, and is not.
+
+What was left out, and why, is in the result of the Review Editor.
+
+## Before you start
+
+You need:
+
+- [Rancher Harness](https://github.com/torchiaf/rancher-harness), with GitHub Copilot CLI or Claude Code;
+- a checkout of `rancher/dashboard` for the reviews. **Not the one you develop in**: the pull request is checked out there;
+- for the test Rancher: Docker on your machine, or privileged pods in a cluster.
+
+## Run it
+
+### On your machine
+
+With this repository next to a checkout of the harness:
+
+```bash
+cd rancher-harness && npm install
+echo "RANCHER_HARNESS_CONFIG=$PWD/../rancher-harness-configs/rancher-dashboard-reviewer/harness.config.json" > .env
+npm run setup               # agent CLI, model, credentials, checkout
+node src/cli.ts prepare     # clones the repository, if you have no checkout
+npm start                   # the dashboard, on http://localhost:4848
+```
+
+Then click **New run**, and give it the address of the pull request.
+
+Or start it from the command line:
+
+```bash
+node src/cli.ts run --issue https://github.com/rancher/dashboard/pull/<number> --runner copilot
+```
+
+Add `--disable rancher ui` to only review the code, without a test Rancher.
+
+### In a cluster
+
+`harness.settings.json` is the file `npm run setup` writes:
+
+```bash
+helm install rancher-dashboard-reviewer oci://ghcr.io/torchiaf/charts/rancher-harness \
+  --version <x.y.z> -n rancher-dashboard-reviewer --create-namespace \
+  --set fullnameOverride=rancher-dashboard-reviewer \
+  --set config.git.url=https://github.com/torchiaf/rancher-harness-configs \
+  --set config.git.path=rancher-dashboard-reviewer \
+  --set "rbac.namespaces={rancher-dashboard-reviewer-test}" \
+  --set settings.env.TEST_RANCHER_NAMESPACE=rancher-dashboard-reviewer-test \
+  --set-file settingsFile=./harness.settings.json
+```
+
+The test Rancher runs in the namespace of `rbac.namespaces`, which the chart creates. Where one or two Ranchers already run, allow more inotify
+instances on the node, or it does not start ("too many open files" in its log):
+
+```bash
+sysctl -w fs.inotify.max_user_instances=512     # in /etc/sysctl.d/ to keep it
 ```
 
 ## Settings
 
-- **GitHub token** – the agents use `gh` with the GitHub token of the Settings (`GH_TOKEN`, the Copilot runner's): it
-  must be able to read rancher/dashboard pull requests and issues.
-- **Test Rancher / UI Tester** – `TEST_USERNAME`, `TEST_PASSWORD`: the admin login of the reviewer's own test
-  Rancher. In a cluster it runs in a namespace the harness chart creates for it: install with that namespace in
-  `rbac.namespaces` and in the agent's `TEST_RANCHER_NAMESPACE` setting, one no other harness release uses (e.g.
-  `rancher-dashboard-reviewer-test`); locally it is a Docker container. Recording needs a Chrome with remote debugging the Playwright MCP
-  server also uses: the harness chart's browser sidecar in a cluster (`BROWSER_CDP_URL`); locally, start one
-  (`google-chrome --headless=new --remote-debugging-port=9222`) and set `BROWSER_CDP_URL=http://127.0.0.1:9222`.
-- **Review Publisher** – `REVIEW_MEDIA_REPO`: a public repository you own (`owner/name`) where the recordings are
-  uploaded, in an issue named *Recordings of reviews* (its issues must be turned on), so the comments can play them: a file
-  cannot be attached to a review comment itself. Empty: comments without recordings.
-- **Review Publisher** – `REVIEW_TOKEN` (optional): the token of the person the review is filed for, with "Pull requests:
-  write" on rancher/dashboard. Empty: `GH_TOKEN`, so the pending review is that token's owner's. Turn the step on with
-  its **Enabled** setting, or per run.
+Set them on the **Agents** page of the dashboard, or with `npm run settings -- set env.<KEY> <value>`.
 
-The agents work in a checkout of rancher/dashboard (`checkout.path`, `../dashboard` by default; in a cluster the harness
-clones it and runs `yarn install --frozen-lockfile`): the review steps read it and run its Jest tests.
+### Required
 
-Leave the review in the run when you do not want it on GitHub: the Review Editor's artifact and `review/REVIEW.md` hold
-every comment, with its file and line.
+| Setting | Used by | What it is |
+|---|---|---|
+| `TEST_USERNAME`, `TEST_PASSWORD` | Test Rancher, UI Tester | The admin login of the test Rancher |
 
-## Run it
+### Optional
 
-```bash
-cd rancher-harness
-RANCHER_HARNESS_CONFIG=../rancher-dashboard-reviewer/harness.config.json \
-RANCHER_HARNESS_SETTINGS=$PWD/harness.settings.reviewer.json \
-RANCHER_HARNESS_RUNS=$PWD/.runs-reviewer \
-  node src/cli.ts dashboard --port 4851
-```
+| Setting | Used by | What it is |
+|---|---|---|
+| `GH_TOKEN` | Copilot, `gh` | A GitHub token with the permission *Copilot Requests*, that can read the public repositories of the rancher organization. Empty: the `copilot` and `gh` logins |
+| `TEST_RANCHER_NAMESPACE` | Test Rancher | In a cluster: where the test Rancher runs. No other harness may use it |
 
-or a run from the command line:
-`node src/cli.ts run --config ../rancher-dashboard-reviewer/harness.config.json --input issue=https://github.com/rancher/dashboard/pull/<N>`.
+### To file the review on GitHub
 
-In a cluster, install the harness chart with this repository as its configuration:
+Turn the Review Publisher on: for one run in **New run**, or for good in its settings.
+
+| Setting | What it is |
+|---|---|
+| `REVIEW_TOKEN` | The token of the person the review is filed for (classic, `public_repo`). Only they can see and submit it. Empty: `GH_TOKEN` |
+| `REVIEW_MEDIA_REPO` | A public repository of yours (`owner/name`), with its issues turned on. The videos of the bugs are uploaded there, in the issue *Recordings of reviews*, so that the comments can play them. Empty: no videos |
+
+Without it, every comment is still in the run, with its file and line: in the result of the Review Editor, and in `review/REVIEW.md`.
+
+## Good to know
+
+### Videos of the bugs
+
+On your machine, the videos need a Chrome with remote debugging:
 
 ```bash
-node src/cli.ts bundle ../rancher-dashboard-reviewer --out ~/reviewer.values.json
-helm upgrade --install rancher-dashboard-reviewer ./chart/rancher-harness -n rancher-dashboard-reviewer --create-namespace -f ~/reviewer.values.json \
-  --set fullnameOverride=rancher-dashboard-reviewer \
-  --set "rbac.namespaces={rancher-dashboard-reviewer-test}" --set settings.env.TEST_RANCHER_NAMESPACE=rancher-dashboard-reviewer-test
+google-chrome --headless=new --remote-debugging-port=9222
 ```
 
-It is standalone: its own namespace, its own test Rancher (in a namespace no other harness release uses) and its own settings.
+and `BROWSER_CDP_URL=http://127.0.0.1:9222` in the `.env` of the harness. In a cluster, the chart brings its own browser.
+
+### Checking the review itself
+
+Give it the address of a commit of the pull request, `…/pull/<number>/commits/<sha>`: it is reviewed as it was then, with the discussion of that
+moment. So you can check that the review finds what a person found later. Such a review is never filed.
+
+## Files
+
+```text
+harness.config.json          the pipeline: steps, limits, runners, run input, checkout
+agents/<name>/               each agent: SKILL.md and agent.json
+mcp/mcp.json                 the MCP servers: Playwright
+```
 
 ## Credits
 
-The review method – one pass per question, acceptance criteria written before the code is judged, coverage proven by
-reverting the change, dropping what master already had, comments cut to one or two lines with no suggested fix – comes
-from the rancher/dashboard skills of [Workbench](https://github.com/marcelofukumoto/workbench)
-([`codyrancher/ai-skills`](https://github.com/codyrancher/ai-skills)), SUSE Hack Week 2026. The skills here are rewritten
-for Rancher Harness: without the Workbench portal, browser passes, recordings and workspace tooling.
+The review method comes from the rancher/dashboard skills of [Workbench](https://github.com/marcelofukumoto/workbench)
+([`codyrancher/ai-skills`](https://github.com/codyrancher/ai-skills)), SUSE Hack Week 2026: one pass per question, criteria
+written before the code is judged, tests proven by reverting the change, short comments. The skills are rewritten for Rancher Harness.
