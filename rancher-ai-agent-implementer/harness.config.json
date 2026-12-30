@@ -8,7 +8,7 @@
     "setup": [
       "bash",
       "-c",
-      "set -e\nexport PATH=\"$HOME/.local/bin:$PATH\"\ncommand -v uv >/dev/null || curl -LsSf https://astral.sh/uv/install.sh | env UV_INSTALL_DIR=\"$HOME/.local/bin\" UV_NO_MODIFY_PATH=1 sh\nuv sync --locked --all-groups --python 3.14"
+      "set -e\nexport PATH=\"$HOME/.local/bin:$PATH\"\n# The network may be away for a moment.\nretry() { for wait in 3 10 30; do \"$@\" && return; sleep $wait; done; \"$@\"; }\nif ! command -v uv >/dev/null; then\n  installer=$(retry curl -LsSf https://astral.sh/uv/install.sh)\n  env UV_INSTALL_DIR=\"$HOME/.local/bin\" UV_NO_MODIFY_PATH=1 sh -c \"$installer\"\nfi\nretry uv sync --locked --all-groups --python 3.14"
     ]
   },
   "toolsDir": "tools",
