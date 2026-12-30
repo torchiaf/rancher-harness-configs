@@ -38,8 +38,8 @@ When only one side is needed, the other one is skipped – and the harness of th
   designs and the components of the UI – still run there.
 - **The contract comes before the code.** Both sides get the same file, byte for byte, and build their tests on its examples. Neither
   can change it: one that cannot follow it stops and says why, and the Coordinator writes the next version.
-- **They can ask each other**, when the run's Interrupt Mode is *Agents* or *All* (it is *Off* by default). A question of one side is
-  answered from the contract, else by the run of the other side, which goes on with its work meanwhile; with *All*, else by you. An
+- **They can ask each other**, when the run's Interrupt Mode is *Agents* or *All*. The install below makes *Agents* the default. A question
+  of one side is answered from the contract, else by the run of the other side, which goes on with its work meanwhile; with *All*, else by you. An
   answer explains the contract and never changes it: that is for the Coordinator, before the next round. Each question to the other
   side starts one more agent there.
 - **They share nothing else.** Two repositories, two harnesses, each with its own checkout and its own test Rancher: there is no file
@@ -69,6 +69,7 @@ helm install rancher-harness-ai-assistant-implementer oci://ghcr.io/torchiaf/cha
   --set settings.env.TEST_RANCHER_NAMESPACE=rancher-harness-ai-assistant-implementer-test \
   --set settings.env.UI_IMPLEMENTER_URL=http://<ui release>.<its namespace>.svc.cluster.local \
   --set settings.env.AI_AGENT_IMPLEMENTER_URL=http://<ai agent release>.<its namespace>.svc.cluster.local \
+  --set-string settings.initial.interruptMode=agents \
   --set-file settingsFile=./harness.settings.json
 ```
 
