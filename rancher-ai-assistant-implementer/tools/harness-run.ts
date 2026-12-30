@@ -23,7 +23,8 @@
  *   --note <text>        what the developer asked for, added to them
  *   --input <key=value>  another run input (repeat it for lists)
  *   --steps <list>       steps to turn on or off, over that harness's own settings: "components=on, deploy=off"
- *   --off <step>         a step to turn off (repeat it), whatever --steps says; one that harness does not have is ignored
+ *   --on <step>          a step to turn on (repeat it), whatever --steps and that harness's settings say
+ *   --off <step>         a step to turn off, in the same way. One that harness does not have is ignored, for both
  *   --expect <name>      fail when the harness at --url runs another configuration
  *   --questions          its agents may ask questions: `wait` returns them, `answer` answers. They never reach the user
  *
@@ -72,6 +73,7 @@ const { values, positionals: [command] } = parseArgs({
     contract:  { type: 'string' },
     note:      { type: 'string' },
     input:     { type: 'string', multiple: true, default: [] },
+    on:        { type: 'string', multiple: true, default: [] },
     off:       { type: 'string', multiple: true, default: [] },
     steps:     { type: 'string', default: '' },
     expect:    { type: 'string' },
@@ -187,7 +189,7 @@ function branchOf({ outputs, status }: Result): Branch | null {
   } : null;
 }
 
-/** The steps to turn on or off: `--steps`, then `--off`. Throws on one that harness does not have: a typing mistake. */
+/** The steps to turn on or off: `--steps`, then `--on` and `--off`. Throws on one that harness does not have: a typing mistake. */
 function switches(known: string[]): Record<string, boolean> {
   const chosen = values.steps.split(/[\s,]+/).filter(Boolean).map((item): [string, boolean] => {
     const [, step, value] = item.match(/^([\w-]+)=(on|off)$/) || [];
@@ -199,9 +201,12 @@ function switches(known: string[]): Record<string, boolean> {
     return [step, value === 'on'];
   });
 
+  const always = (steps: string[], on: boolean) => Object.fromEntries(steps.filter((s) => known.includes(s)).map((s) => [s, on]));
+
   return {
     ...Object.fromEntries(chosen),
-    ...Object.fromEntries(values.off.filter((s) => known.includes(s)).map((s) => [s, false]))
+    ...always(values.on, true),
+    ...always(values.off, false)
   };
 }
 
