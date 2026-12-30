@@ -14,13 +14,16 @@
  *   - none, or one that wrote no code: a new run;
  *   - one that pushed its branch: a new run that continues that branch;
  *   - one that ended before it pushed: the same run again from its `implement` step, where its work still is;
- *   - one with the same work order that is still running or passed: nothing is started, `wait` follows that one.
+ *   - one with the same work order that is still running, or passed with the same --steps: nothing is started, `wait`
+ *     follows that one.
+ * Only a new run takes --steps: one that is still running, or starts again, keeps those it was started with.
  * It is safe to repeat: the same --key and work order never start a second run.
  *   --brief <file>       the issue brief of this side
  *   --contract <file>    what the two sides agreed on. Both go to the run as its `brief` input, as they are
  *   --note <text>        what the developer asked for, added to them
  *   --input <key=value>  another run input (repeat it for lists)
- *   --off <step>         a step to turn off (repeat it); one that harness does not have is ignored
+ *   --steps <list>       steps to turn on or off, over that harness's own settings: "components=on, deploy=off"
+ *   --off <step>         a step to turn off (repeat it), whatever --steps says; one that harness does not have is ignored
  *   --expect <name>      fail when the harness at --url runs another configuration
  *   --questions          its agents may ask questions: `wait` returns them, `answer` answers. They never reach the user
  *
@@ -35,7 +38,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
-interface Run { key: string; id: string; how: 'new' | 'continued' | 'again' | 'same'; order: string; cursor?: string; status?: string; branch?: Branch | null }
+interface Run { key: string; id: string; how: 'new' | 'continued' | 'again' | 'same'; order: string; steps?: string; cursor?: string; status?: string; branch?: Branch | null }
 interface Branch { pushedTo: string; branch: string; commit: string; pullRequest: { number: number; url: string } | null }
 /** `url` and `id` are the last run's: where the harness looks for the runs to cancel with this one (`<run folder>/subruns/`). */
 interface State { url?: string; id?: string; runs: Run[] }
@@ -70,6 +73,7 @@ const { values, positionals: [command] } = parseArgs({
     note:      { type: 'string' },
     input:     { type: 'string', multiple: true, default: [] },
     off:       { type: 'string', multiple: true, default: [] },
+    steps:     { type: 'string', default: '' },
     expect:    { type: 'string' },
     questions: { type: 'boolean', default: false },
     for:       { type: 'string', default: '540' },
@@ -183,6 +187,24 @@ function branchOf({ outputs, status }: Result): Branch | null {
   } : null;
 }
 
+/** The steps to turn on or off: `--steps`, then `--off`. Throws on one that harness does not have: a typing mistake. */
+function switches(known: string[]): Record<string, boolean> {
+  const chosen = values.steps.split(/[\s,]+/).filter(Boolean).map((item): [string, boolean] => {
+    const [, step, value] = item.match(/^([\w-]+)=(on|off)$/) || [];
+
+    if (!known.includes(step)) {
+      throw new Error(`--steps: "${ item }" is not <step>=on or <step>=off, with one of its steps: ${ known.join(', ') }`);
+    }
+
+    return [step, value === 'on'];
+  });
+
+  return {
+    ...Object.fromEntries(chosen),
+    ...Object.fromEntries(values.off.filter((s) => known.includes(s)).map((s) => [s, false]))
+  };
+}
+
 async function start(): Promise<void> {
   const state = read();
   const key = required('key');
@@ -196,6 +218,7 @@ async function start(): Promise<void> {
   if (values.expect && config.name !== values.expect) {
     throw new Error(`the harness at ${ required('url') } runs "${ config.name }", not "${ values.expect }": check the URL`);
   }
+  const enabled = switches(config.steps.map((s) => s.id));
   const brief = [
     INTRO,
     ...(values.note ? [`What the developer asked for this change:\n\n${ values.note }`] : []),
@@ -210,17 +233,22 @@ async function start(): Promise<void> {
   const before = previous && await call<Result>('GET', `/runs/${ previous.id }/result`);
 
   const pushed = before && branchOf(before);
+  const steps = values.steps.trim();
+  // Runs of earlier versions of this tool do not say.
+  const otherSteps = (previous?.steps ?? steps) !== steps;
+  const keepsSteps = otherSteps ? `. It keeps the steps it was started with ("${ previous!.steps }"), not --steps "${ steps }"` : '';
 
-  if (before && previous.order === order && (pushed || !ENDED.includes(before.status))) {
+  if (before && previous.order === order && ((pushed && !otherSteps) || !ENDED.includes(before.status))) {
     state.runs.push({
       key,
       id:  previous.id,
-      how: 'same',
-      order
+      how:   'same',
+      order,
+      steps: previous.steps
     });
     save(state);
 
-    return console.log(`run ${ previous.id } has the same work order and ${ pushed ? 'passed' : 'is still running' }: wait follows it`);
+    return console.log(`run ${ previous.id } has the same work order and ${ pushed ? 'passed' : 'is still running' }: wait follows it${ keepsSteps }`);
   }
   if (before && !ENDED.includes(before.status)) {
     throw new Error(`run ${ previous.id } is still ${ before.status }, with an older work order: wait for it, or cancel it`);
@@ -238,11 +266,12 @@ async function start(): Promise<void> {
       id:     previous.id,
       how:    'again',
       order,
+      steps:  previous.steps,
       cursor: new Date().toISOString()
     });
     save(state);
 
-    return console.log(`run ${ previous.id } started again from implement`);
+    return console.log(`run ${ previous.id } started again from implement${ keepsSteps }`);
   }
   const inputs: Record<string, string | string[]> = {};
 
@@ -267,7 +296,7 @@ async function start(): Promise<void> {
         headSha:    pushed.commit
       }, null, 2) }\n\`\`\`` : brief) + asking
     },
-    enabled:       Object.fromEntries(values.off.filter((s) => config.steps.some((c) => c.id === s)).map((s) => [s, false])),
+    enabled,
     interruptMode
   }, { 'idempotency-key': createHash('sha256').update(`${ path.resolve(required('state')) } ${ key } ${ order }`).digest('hex') });
 
@@ -275,10 +304,12 @@ async function start(): Promise<void> {
     key,
     id,
     how: pushed ? 'continued' : 'new',
-    order
+    order,
+    steps
   });
   save(state);
   console.log(`started run ${ id }${ pushed ? `, continuing ${ pushed.branch } of ${ pushed.pushedTo }` : '' }`);
+  console.log(`steps turned on or off: ${ Object.entries(enabled).map(([s, on]) => `${ s }=${ on ? 'on' : 'off' }`).join(', ') || 'none' }`);
 }
 
 interface Progress { status: string; cursor: string; changes: { title: string; status: string; iteration: number; summary?: string; error?: string; at: string }[]; questions: { id: string; title: string; question: string; options?: string[] }[] }

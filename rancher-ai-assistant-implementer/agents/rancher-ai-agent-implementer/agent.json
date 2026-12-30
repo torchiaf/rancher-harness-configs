@@ -14,6 +14,12 @@
       "label": "AI agent implementer harness",
       "required": true,
       "help": "Base URL of the harness that runs the rancher-ai-agent-implementer configuration, without /api or /mcp. In a cluster its Service, e.g. http://rancher-harness-ai-agent-implementer.rancher-harness-ai-agent-implementer.svc.cluster.local. That harness needs its own fork and token (PUSH_REPO, PUSH_TOKEN)."
+    },
+    {
+      "key": "AI_AGENT_IMPLEMENTER_STEPS",
+      "label": "Its agents",
+      "required": false,
+      "help": "Optional: steps of that harness to turn on or off in the runs started from here, over its own settings, e.g. review=off. The step names are on its Pipeline page. issue is always off: the analysis is done here. Leave implement and publish on: without a pushed branch there is nothing to test."
     }
   ],
   "mcp": [],
