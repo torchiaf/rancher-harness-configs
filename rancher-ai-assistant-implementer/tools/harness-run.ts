@@ -214,12 +214,12 @@ async function start(): Promise<void> {
   if (known) {
     return console.log(`already started: run ${ known.id }`);
   }
-  const config = await call<{ name: string; steps: { id: string }[]; enabled?: Record<string, boolean> }>('GET', '/config');
+  const config = await call<{ name: string; steps: { id: string }[]; builtins?: { id: string }[]; enabled?: Record<string, boolean> }>('GET', '/config');
 
   if (values.expect && config.name !== values.expect) {
     throw new Error(`the harness at ${ required('url') } runs "${ config.name }", not "${ values.expect }": check the URL`);
   }
-  const enabled = switches(config.steps.map((s) => s.id));
+  const enabled = switches([...config.steps, ...(config.builtins || [])].map((s) => s.id));
   const writes = enabled.implement ?? config.enabled?.implement ?? true;
   const brief = [
     INTRO,
