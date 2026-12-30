@@ -14,7 +14,7 @@ harnesses: [rancher-ai-ui-implementer](../rancher-ai-ui-implementer) and
 
 ```text
                 ┌─► ui    (another harness) ─┐
-issue ─► plan ──┤                            ├─► rancher ─► test ─► publish
+issue ─► plan ──┤                            ├─► rancher ─► test ─► pull-requests
           ▲     └─► agent (another harness) ─┘               │
           └──────────── what does not work together ─────────┘
 ```
@@ -27,7 +27,7 @@ issue ─► plan ──┤                            ├─► rancher ─► 
 | `agent` | Rancher AI Agent Implementer | The same with the AI agent harness, in parallel. |
 | `rancher` | Test Rancher | Creates a Rancher, or reuses it when it is up. |
 | `test` | Tester | Installs both branches in it and uses the assistant in the browser: what needs both sides, then each change with the released other side. Says **which side** is wrong. It has about 25 minutes, and 12 for a later iteration, which tries only what failed and what changed; what it left out is in its report. |
-| `publish` | Publisher | Opens the two draft pull requests, each with a link to the other and which one to release first. |
+| `pull-requests` | Pull Requests | Pushes no code: `ui` and `agent` pushed their branches, and opened nothing. Once the two work together, opens the two draft pull requests, or updates the ones that are already open, each with a link to the other, which one to release first and how they were tested together. |
 
 When only one side is needed, the other one is skipped – and the harness of that side alone would do.
 
@@ -91,7 +91,7 @@ whole run of its own. The dashboards of the two harnesses show theirs as they go
 | `UI_IMPLEMENTER_URL` | Rancher AI UI Implementer | Required: base URL of the harness with `rancher-ai-ui-implementer`. In a cluster, its Service. |
 | `AI_AGENT_IMPLEMENTER_URL` | Rancher AI Agent Implementer | Required: the same for `rancher-ai-agent-implementer`. |
 | `GH_TOKEN` | Copilot runner, `gh` | Must be able to read the public repositories of the rancher organization. |
-| `PUSH_TOKEN` | Publisher | Opens the pull requests: a token of the owner of the forks (classic, `public_repo`). Empty: the existing `gh` login. |
+| `PUSH_TOKEN` | Pull Requests | Opens and edits the pull requests: a token of the owner of the forks (classic, `public_repo`). Empty: the existing `gh` login. |
 | `TEST_USERNAME`, `TEST_PASSWORD` | Test Rancher, Tester | Required: the admin login the test Rancher gets. |
 | `TEST_RANCHER_NAMESPACE`, `TEST_RANCHER_IMAGE` | Test Rancher | In a cluster, the namespace it runs in; which Rancher (e.g. `rancher/rancher:v2.15-head`). |
 | `AI_AGENT_LLM_PROVIDER`, `_MODEL`, `_API_KEY`, `_URL`, `_REGION` | Tester | Optional: a real model to also test with. It costs tokens. |

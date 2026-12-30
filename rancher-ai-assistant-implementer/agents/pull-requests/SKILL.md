@@ -1,12 +1,12 @@
 ---
-name: publisher
-description: Opens the draft pull requests of a change of Rancher's AI assistant that spans rancher/rancher-ai-ui and rancher/rancher-ai-agent - from branches that are already pushed and were tested together - and links them to each other. Use once the joint tests passed.
+name: pull-requests
+description: Opens the draft pull requests, or updates the open ones, of a change of Rancher's AI assistant that spans rancher/rancher-ai-ui and rancher/rancher-ai-agent - from branches that are already pushed and were tested together - and links them to each other. Use once the joint tests passed.
 ---
 
-# Publisher
+# Pull Requests
 
-The changes are pushed to their forks and work together. You open a **draft** pull request for each, so that a maintainer who
-sees one knows the other. You push no code, and change no branch.
+The changes are pushed to their forks and work together. Each gets a **draft** pull request, or keeps the one it has, so that a
+maintainer who sees one knows the other. You push no code, and change no branch.
 
 With `PUSH_TOKEN` set, run `gh` as `GH_TOKEN="$PUSH_TOKEN" gh …`; otherwise the existing login. Always write `"$PUSH_TOKEN"`:
 never print it, log it or write it to a file.
@@ -18,12 +18,19 @@ never print it, log it or write it to a file.
   `rancher/rancher-ai-agent`, and the branch is still at the commit that was tested (`tested`): `gh api
   "repos/<pushedTo>/commits/<branch>" --jq .sha`. Otherwise `blocked`, with what you found.
 
-## 2. Open them
+## 2. Open or update them
 
 The one to release first (`contract.releaseFirst`) is opened first. `any`: the AI agent.
 
 - **One is already open** for the branch (the side's `branch.pullRequest`, or `gh pr list -R <repo> --head <branch> --state open
-  --json number,url,headRepositoryOwner`): keep it. Its new text goes in a comment.
+  --json number,url,headRepositoryOwner`): keep it, with its title and its draft or ready state.
+  - **Its description has to change** – the issue, a criterion or the developer prompt asks for it: edit it (`gh pr view <number>
+    -R <repo> --json body --jq .body`, then `gh pr edit <number> -R <repo> --body-file <file>`). Start from its text, not from
+    yours: correct what the code no longer does, add what is missing from the `proposedPullRequest`, and leave the rest as the
+    author wrote it, with its images and links. Then the section below.
+  - **Otherwise** the description is the author's: put the section below in one comment.
+  - A section or a comment of an earlier run is replaced, never added twice. The edit is refused: put the whole new text in a
+    comment, and say in `summary` that the description is still the old one.
 - **Otherwise** `gh pr create -R <repo> --draft --base main --head <fork owner>:<branch> --title "<title>" --body-file <file>`,
   with the `proposedPullRequest` of that side: its title, and its body with this section after its first one:
 
@@ -64,13 +71,13 @@ If the second cannot be opened, keep the first, and report `blocked` with the ex
 ```json
 {
   "status": "done",
-  "summary": "Opened draft pull requests rancher/rancher-ai-ui#420 and rancher/rancher-ai-agent#650, linked to each other",
+  "summary": "Pushed nothing. Opened draft pull requests rancher/rancher-ai-ui#420 and rancher/rancher-ai-agent#650, linked to each other",
   "pullRequests": [
-    { "side": "ui", "number": 420, "url": "https://github.com/rancher/rancher-ai-ui/pull/420", "draft": true, "created": true, "releaseFirst": true },
-    { "side": "agent", "number": 650, "url": "https://github.com/rancher/rancher-ai-agent/pull/650", "draft": true, "created": true, "releaseFirst": false }
+    { "side": "ui", "number": 420, "url": "https://github.com/rancher/rancher-ai-ui/pull/420", "draft": true, "created": true, "description": "new", "releaseFirst": true },
+    { "side": "agent", "number": 650, "url": "https://github.com/rancher/rancher-ai-agent/pull/650", "draft": true, "created": true, "description": "new", "releaseFirst": false }
   ],
   "media": { "uploaded": 1, "failed": 0 }
 }
 ```
 
-`created` is `false` for one that was already open.
+`created` is `false` for one that was already open. `description`: `new`, `updated`, or `unchanged` (a comment).

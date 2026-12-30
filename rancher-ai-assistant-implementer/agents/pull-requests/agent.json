@@ -1,0 +1,29 @@
+{
+  "name": "pull-requests",
+  "title": "Pull Requests",
+  "icon": "📤",
+  "rancherIcon": "git",
+  "description": "Pushes no code: each harness already pushed its branch. Once both changes work together, opens the two draft pull requests – or updates the ones that are already open – and links them, with which one goes first and how they were tested together.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [
+    {
+      "key": "PUSH_TOKEN",
+      "label": "GitHub token",
+      "secret": true,
+      "help": "Token of the owner of the two forks, that can open and edit pull requests on rancher/rancher-ai-ui and rancher/rancher-ai-agent (a classic token with public_repo). Empty: the agent uses its existing `gh` login."
+    }
+  ],
+  "mcp": [],
+  "tools": [
+    "gh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "pullRequests"
+    ]
+  }
+}

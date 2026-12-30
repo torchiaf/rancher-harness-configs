@@ -148,7 +148,8 @@ next test.
 
 `status`: `pass` only when every criterion is met and the mixed versions do no harm; `fail` with at least one failure;
 `blocked` when the environment does not let you tell. A criterion of one side only is met by the checks of that side: say so
-in `by`.
+in `by`. One about the pull requests themselves – a description, a link – is done after you: `"status": "later"`, never a
+failure.
 
 ```json
 {
@@ -156,7 +157,7 @@ in `by`.
   "summary": "…",
   "tested": { "ui": "<fork>@<commit>", "agent": "<fork>@<commit>" },
   "checks": { "sides": "pass", "together": "fail", "newUiOldAgent": "pass", "oldUiNewAgent": "pass" },
-  "criteria": [{ "id": 1, "status": "pass|fail", "by": ["browser: supervisor"] }],
+  "criteria": [{ "id": 1, "status": "pass|fail|later", "by": ["browser: supervisor"] }],
   "failures": [{ "side": "ui|agent|contract", "kind": "side|together|mixed", "criterion": 1, "message": "What was done, what the user saw, what was expected", "evidence": "What was sent, and the contract's sentence", "hint": "Where to look" }],
   "notTried": [],
   "evidence": [{ "criterion": 1, "caption": "…", "file": "…" }],

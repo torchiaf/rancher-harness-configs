@@ -130,8 +130,8 @@
       ]
     },
     {
-      "id": "publish",
-      "agent": "publisher",
+      "id": "pull-requests",
+      "agent": "pull-requests",
       "dependsOn": [
         "issue",
         "plan",
