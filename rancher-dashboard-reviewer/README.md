@@ -129,7 +129,7 @@ Turn the Review Publisher on: for one run in **New run**, or for good in its set
 | Setting | What it is |
 |---|---|
 | `REVIEW_TOKEN` | The token of the person the review is filed for (classic, `public_repo`). Only they can see and submit it. Empty: `GH_TOKEN` |
-| `REVIEW_MEDIA_REPO` | A public repository of yours (`owner/name`), with its issues turned on. The videos of the bugs are uploaded there, in the issue *Recordings of reviews*, so that the comments can play them. Empty: no videos |
+| `REVIEW_MEDIA_REPO` | A public repository of yours (`owner/name`), with its issues turned on. The videos of the bugs are uploaded there, in the closed issue *Recordings of reviews*, so that the comments can play them. Empty: no videos |
 
 Without it, every comment is still in the run, with its file and line: in the result of the Review Editor, and in `review/REVIEW.md`.
 

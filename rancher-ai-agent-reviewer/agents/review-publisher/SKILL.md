@@ -29,7 +29,8 @@ comment, but the comment plays a video that is attached somewhere else: a commen
 repository.
 
 1. Find the issue: `gh issue list -R "$REVIEW_MEDIA_REPO" --state all --search '"Recordings of reviews" in:title' --json number`.
-   None: `gh issue create -R "$REVIEW_MEDIA_REPO" --title "Recordings of reviews" --body "The videos shown in review comments."`
+   None: `gh issue create -R "$REVIEW_MEDIA_REPO" --title "Recordings of reviews" --body "The videos shown in review comments."`,
+   then close it, as it only stores files: `gh issue close <issue> -R "$REVIEW_MEDIA_REPO"`. Leave it closed: it still takes comments.
 2. Upload the recording: `gh issue comment <issue> -R "$REVIEW_MEDIA_REPO" --body "rancher-ai-agent <N>, run <run id>" --attach
    <file>.mp4`. It prints the comment's link, which ends in its id. Never write `#<N>` or a link to the pull request there:
    GitHub would show it on the pull request, before the review is submitted.

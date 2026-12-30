@@ -162,7 +162,7 @@ and `BROWSER_CDP_URL=http://127.0.0.1:9222` in the `.env` of the harness. In a c
 | `brief` | Hands over the analysis of the issue. Turn `issue` off with it |
 | `pullRequest` | `n/a`: push the branch, and open no pull request |
 
-With no pull request to attach them to, the videos are uploaded to your fork, in the issue *Recordings of changes*. Turn on the issues of the fork
+With no pull request to attach them to, the videos are uploaded to your fork, in the closed issue *Recordings of changes*. Keep it: the pull requests play the videos from there. Turn on the issues of the fork
 (**Settings → General → Features**): GitHub turns them off in a new fork.
 
 ## Files

@@ -86,7 +86,8 @@ The recordings (`mp4`, or a `png` when there is no video) are uploaded to the fo
 request that somebody else opens plays them from there:
 
 1. Find the issue: `gh issue list -R "$FORK" --state all --search '"Recordings of changes" in:title' --json number`.
-   None: `gh issue create -R "$FORK" --title "Recordings of changes" --body "The videos shown in pull requests."`
+   None: `gh issue create -R "$FORK" --title "Recordings of changes" --body "The videos shown in pull requests."`,
+   then close it, as it only stores files: `gh issue close <issue> -R "$FORK"`. Leave it closed: it still takes comments.
 2. Upload each one: `gh issue comment <issue> -R "$FORK" --body "<branch> @ <commit>: <file name>" --attach <file>`. It prints the
    comment's link, which ends in its id. Never write `#<N>` or a link to an issue or a pull request there: GitHub would show it on them.
 3. Its address: `gh api "repos/$FORK/issues/comments/<id>" --jq .body` has it (`https://github.com/user-attachments/assets/…`).

@@ -177,7 +177,7 @@ The videos of the joint test are attached to the pull requests. For that:
 - the owner of `PUSH_TOKEN` needs push access to both repositories;
 - `gh` needs the option `--attach` (2.108 has it).
 
-The videos of each side are uploaded by its own harness, to the issue *Recordings of changes* of its fork: turn on the issues of both forks
+The videos of each side are uploaded by its own harness, to the closed issue *Recordings of changes* of its fork: turn on the issues of both forks
 (**Settings → General → Features**).
 
 A video that cannot be uploaded is left out. The result of the step says so.
