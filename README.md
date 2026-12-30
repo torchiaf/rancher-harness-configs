@@ -6,6 +6,11 @@ The harness is only the engine: it runs a pipeline of AI agents, each in a codin
 Code). What a pipeline does is up to its configuration – a folder with the steps, the agents and what they know. Each
 folder here is one, complete and independent of the others.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="images/overview-dark.svg">
+  <img src="images/overview-light.svg" alt="A configuration is a folder that Rancher Harness runs. The run inputs, such as an issue or a pull request, go into its pipeline of agents: one reads the task, others do the work at the same time, one checks it, and the work loops until it is good. An agent can be another harness. The result is a pull request, a review or anything else." width="860">
+</picture>
+
 | Configuration | What its pipeline does |
 |---|---|
 | [rancher-ai-ui-implementer](./rancher-ai-ui-implementer) | **Implements issues** of [`rancher/rancher-ai-ui`](https://github.com/rancher/rancher-ai-ui): reads the issue and its designs, writes the change and its tests, reviews it, tests it until it passes, opens a draft pull request |
