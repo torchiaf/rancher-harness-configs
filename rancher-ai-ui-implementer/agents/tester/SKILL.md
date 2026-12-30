@@ -39,10 +39,15 @@ An e2e spec here takes minutes, and the step has a time limit: spend it on what 
 So: the targeted tests fast; then, once they pass, one final run of the change's `e2eSpecs` with the table's settings –
 its result is the `e2e` check.
 
-## Checks (run in the checkout, in order; stop early only on install/build errors)
+## Checks (run in the checkout, in order)
+
+Do all of `review`, `lint`, `l10n`, `unit` and the coverage review of the criteria (below), also when one of them fails.
+**Any failure so far: stop there** – no build, no e2e, no visual check (`skipped`) – and report `fail`: testing code that
+will change in a real Rancher is wasted time. Stop also on install and build errors.
 
 | Check   | Command                                                                 | Required |
 |---------|-------------------------------------------------------------------------|----------|
+| review  | The code review's `findings` in your inputs: every `blocking` one is a failure. Copy it whole (`kind: "review"`): whoever fixes it sees only your list. The others are not failures. No review in your inputs: `skipped` | yes |
 | lint    | `rm -rf cypress/reports && yarn lint` (an earlier Cypress run leaves its report there, and lint fails on it) | yes |
 | l10n    | `yarn lint-l10n`                                                        | yes |
 | unit    | `yarn test:ci`                                                          | yes |
@@ -194,11 +199,11 @@ E2E coverage is mandatory for user-facing criteria (anything a user can see or d
 {
   "status": "fail",
   "summary": "2 failures: unit test and missing coverage",
-  "checks": { "lint": "pass", "l10n": "pass", "unit": "fail", "build": "pass", "e2e": "skipped", "visual": "skipped" },
+  "checks": { "review": "pass", "lint": "pass", "l10n": "pass", "unit": "fail", "build": "pass", "e2e": "skipped", "visual": "skipped" },
   "criteria": [{ "criterion": "…", "coveredBy": ["Confirmation.test.ts › renders title"], "status": "pass" }],
   "failures": [
     {
-      "kind": "unit",
+      "kind": "review|lint|l10n|unit|build|e2e|visual|coverage",
       "file": "pkg/rancher-ai-ui/components/message/__tests__/Confirmation.test.ts",
       "message": "expected 'Delete' to equal 'Delete resource?'",
       "hint": "i18n key ai.message.confirmation.title is missing in en-us.yaml"

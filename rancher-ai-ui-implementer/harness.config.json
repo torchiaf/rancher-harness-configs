@@ -1,5 +1,5 @@
 {
-  "$comment": "Pipeline that implements GitHub issues in the Rancher AI UI extension (rancher/rancher-ai-ui), run by Rancher Harness. Steps form a DAG; the loop re-runs implement -> test until the tester passes or a limit is hit.",
+  "$comment": "Pipeline that implements GitHub issues in the Rancher AI UI extension (rancher/rancher-ai-ui), run by Rancher Harness. Steps form a DAG; the loop re-runs implement -> review -> test until the tester passes or a limit is hit.",
   "name": "rancher-ai-ui-implementer",
   "url": "https://github.com/torchiaf/rancher-harness-configs/tree/main/rancher-ai-ui-implementer",
   "checkout": {
@@ -81,7 +81,7 @@
   "limits": {
     "maxIterations": 3,
     "stepTimeoutSec": 3600,
-    "runTimeoutSec": 10800,
+    "runTimeoutSec": 14400,
     "retries": 1
   },
   "steps": [
@@ -130,12 +130,26 @@
       ]
     },
     {
+      "id": "review",
+      "agent": "code-reviewer",
+      "dependsOn": [
+        "issue",
+        "design",
+        "components",
+        "implement"
+      ],
+      "requires": [
+        "implement"
+      ]
+    },
+    {
       "id": "test",
       "agent": "tester",
       "dependsOn": [
         "issue",
         "design",
         "implement",
+        "review",
         "rancher"
       ]
     },

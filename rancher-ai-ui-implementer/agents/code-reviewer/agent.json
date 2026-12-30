@@ -1,0 +1,25 @@
+{
+  "name": "code-reviewer",
+  "title": "Code Reviewer",
+  "icon": "🔎",
+  "rancherIcon": "search",
+  "description": "Reads the change with fresh eyes before it is tested: real bugs in every state of the chat, live and from the history, what outlives the panel, older Ranchers and users with fewer permissions, keyboard and screen readers, simpler code, tests that prove nothing. Files only what a user can meet; what must be fixed goes back to be fixed.",
+  "args": {
+    "rerunEnabled": true
+  },
+  "settings": [],
+  "mcp": [],
+  "tools": [
+    "git",
+    "yarn",
+    "gh"
+  ],
+  "output": {
+    "required": [
+      "status",
+      "summary",
+      "findings",
+      "checked"
+    ]
+  }
+}

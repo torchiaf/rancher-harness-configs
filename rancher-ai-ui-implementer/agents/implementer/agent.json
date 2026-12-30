@@ -3,7 +3,7 @@
   "title": "Implementer",
   "icon": "🛠️",
   "rancherIcon": "code",
-  "description": "Implements the change in the target repo following existing patterns, with Jest unit tests and Cypress e2e tests; fixes tester feedback on later iterations.",
+  "description": "Implements the change in the target repo following existing patterns, with Jest unit tests and Cypress e2e tests; fixes what the review and the tests report on later iterations.",
   "args": {
     "rerunEnabled": true
   },

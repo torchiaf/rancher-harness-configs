@@ -1,6 +1,6 @@
 ---
 name: rancher-ai-ui
-description: Orchestrates the Rancher agents (issue analyst, Jira analyst, Figma designer, Storybook scout, implementer, tester, publisher, deployer, shell proposer) to implement a GitHub issue in the Rancher AI UI extension end to end, looping implement/test until green or 3 iterations.
+description: Orchestrates the Rancher agents (issue analyst, Jira analyst, Figma designer, Storybook scout, implementer, code reviewer, tester, publisher, deployer, shell proposer) to implement a GitHub issue in the Rancher AI UI extension end to end, looping implement/review/test until green or 3 iterations.
 ---
 
 # Rancher AI UI Orchestrator
@@ -24,7 +24,8 @@ graph LR
   jira[🎫 rancher-jira-analyst] --> design
   design --> components[📚 rancher-storybook-scout]
   components --> implement[🛠️ rancher-implementer]
-  implement --> test[🧪 rancher-tester]
+  implement --> review[🔎 rancher-code-reviewer]
+  review --> test[🧪 rancher-tester]
   test -- "fail (max 3)" --> implement
   test -- pass --> publish[📤 rancher-publisher]
   test -- pass --> deploy[🚀 rancher-deployer]
@@ -36,9 +37,12 @@ graph LR
 2. **design** – run `rancher-figma-designer` (it reports `skipped` when there are no Figma links).
 3. **components** – run `rancher-storybook-scout` with the issue brief and the design spec.
 4. **implement** – run `rancher-implementer` with all upstream artifacts.
-5. **test** – run `rancher-tester`. If `status` is `fail`, pass its `failures` to the implementer
-   and repeat 4–5. **Hard limit: 3 iterations.** After that, stop and report what is still failing.
-6. **publish**, **deploy** and **propose** – once the tests pass, run `rancher-publisher` (it pushes the branch to the
+5. **review** – run `rancher-code-reviewer` on the commit, as a sub-agent when available: it has to see the change with
+   fresh eyes.
+6. **test** – run `rancher-tester` with the review. If `status` is `fail`, pass its `failures` (the review's blocking
+   findings are among them) to the implementer and repeat 4–6. **Hard limit: 3 iterations.** After that, stop and report
+   what is still failing.
+7. **publish**, **deploy** and **propose** – once the tests pass, run `rancher-publisher` (it pushes the branch to the
    developer's fork and opens a draft pull request), `rancher-deployer` (only when asked: it deploys a preview of the branch) and
    `rancher-shell-adapter` in parallel (as sub-agents when available). Ask the developer before the publisher pushes
    and before the proposer starts any Shell Adapter harness run.

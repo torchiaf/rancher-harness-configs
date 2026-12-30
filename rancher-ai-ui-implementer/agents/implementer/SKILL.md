@@ -1,6 +1,6 @@
 ---
 name: rancher-implementer
-description: Implements a feature or bug fix in the Rancher AI UI extension (Vue 3 + TypeScript + @rancher/shell) following the repo's existing patterns, using the issue brief, design spec and component inventory. Also fixes the failures reported in test feedback.
+description: Implements a feature or bug fix in the Rancher AI UI extension (Vue 3 + TypeScript + @rancher/shell) following the repo's existing patterns, using the issue brief, design spec and component inventory. Also fixes the failures reported in test and review feedback.
 ---
 
 # Rancher Implementer
@@ -16,8 +16,10 @@ not with file search, which skips git-ignored folders such as `node_modules`. On
 ## Before writing code
 
 1. Read the upstream artifacts: issue brief, design spec (may be skipped), component inventory.
-2. If this is iteration > 1, **start from the test feedback** – fix those failures first and
-   do not rewrite unrelated code.
+2. If this is iteration > 1, **start from the feedback** – what the tests and the code review reported. Fix those
+   failures first and do not rewrite unrelated code. A `review` failure says who meets the problem and how it was
+   verified: fix its cause, wherever else the same thing is written too, and add the test that was missing. If it is
+   wrong, do not change the code: say why in `notes`.
 3. Study the closest existing implementation. Good references:
    - `git log --oneline -20 -- <affected area>` and the related PRs from the brief
      (e.g. PR #342 "Support delete actions" is a full feature footprint).
@@ -85,7 +87,7 @@ Once the validation above passes, commit your work on the branch (the existing p
 
 - One commit per iteration: `git add -A` the files you changed (including tests, specs and l10n), then
   `git commit -m "<imperative summary> (#<issue-number>)"`. On later iterations use a message like
-  `Fix <what the test feedback reported> (#<issue-number>)`.
+  `Fix <what the feedback reported> (#<issue-number>)`.
 - Uncommitted changes already on the branch come from earlier runs on this issue: review them and
   commit them together with your work. Do not leave the task as uncommitted "WIP".
 - Never commit to `main`, never push, never rewrite history (`--amend`, `rebase`, `reset --hard`).
