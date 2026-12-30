@@ -23,7 +23,8 @@
  *   --contract <file>    what the two sides agreed on. Both go to the run as its `brief` input, as they are
  *   --note <text>        what the developer asked for, added to them
  *   --input <key=value>  another run input (repeat it for lists)
- *   --steps <list>       steps to turn on or off, over that harness's own settings: "components=on, deploy=off"
+ *   --steps <list>       steps to turn on or off, over that harness's own settings: "components=on, deploy=off".
+ *                        Its built-in ones too: "memory=off"
  *   --off <step>         a step that is off unless --steps turns it on (repeat it); one that harness does not have is ignored
  *   --expect <name>      fail when the harness at --url runs another configuration
  *   --questions          its agents may ask questions: `wait` returns them, `answer` answers. They never reach the user
